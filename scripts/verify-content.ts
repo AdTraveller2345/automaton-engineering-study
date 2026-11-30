@@ -1,0 +1,358 @@
+import katex from 'katex';
+import { EXAM_GUIDE, EXERCISES } from '../src/data/index.ts';
+import type { Exercise, FormalConstruction, Proof2026 } from '../src/data/types.ts';
+
+declare const process: { exit(code?: number): never };
+
+interface ValidationError {
+  context: string;
+  message: string;
+  snippet?: string;
+}
+
+const errors: ValidationError[] = [];
+
+function addError(context: string, message: string, snippet?: string) {
+  errors.push({ context, message, snippet });
+}
+
+function isEscaped(str: string, index: number): boolean {
+  let backslashes = 0;
+  let i = index - 1;
+  while (i >= 0 && str[i] === '\\') {
+    backslashes += 1;
+    i -= 1;
+  }
+  return backslashes % 2 === 1;
+}
+
+function extractMathSpans(text: string, context: string): string[] {
+  const spans: string[] = [];
+  let i = 0;
+
+  while (i < text.length) {
+    if (text[i] === '\\' && text[i + 1] === '$') {
+      i += 2;
+      continue;
+    }
+
+    if (text[i] === '$' && !isEscaped(text, i)) {
+      if (text[i + 1] === '$') {
+        let j = i + 2;
+        let closeIdx = -1;
+        while (j < text.length - 1) {
+          if (text[j] === '$' && text[j + 1] === '$' && !isEscaped(text, j)) {
+            closeIdx = j;
+            break;
+          }
+          j += 1;
+        }
+        if (closeIdx === -1) {
+          addError(context, 'Unclosed display math $$ delimiter', text.slice(i, i + 80));
+          break;
+        }
+        spans.push(text.slice(i + 2, closeIdx));
+        i = closeIdx + 2;
+        continue;
+      } else {
+        let j = i + 1;
+        let closeIdx = -1;
+        while (j < text.length) {
+          if (text[j] === '$' && !isEscaped(text, j)) {
+            closeIdx = j;
+            break;
+          }
+          j += 1;
+        }
+        if (closeIdx === -1) {
+          addError(context, 'Unclosed inline math $ delimiter', text.slice(i, i + 80));
+          break;
+        }
+        spans.push(text.slice(i + 1, closeIdx));
+        i = closeIdx + 1;
+        continue;
+      }
+    }
+
+    i += 1;
+  }
+
+  return spans;
+}
+
+function checkKatexRaw(expr: string, context: string) {
+  if (!expr.trim()) {
+    addError(context, 'Empty LaTeX expression');
+    return;
+  }
+  try {
+    katex.renderToString(expr, {
+      displayMode: true,
+      throwOnError: true,
+      strict: 'ignore',
+    });
+  } catch (err) {
+    addError(
+      context,
+      `KaTeX error: ${err instanceof Error ? err.message : String(err)}`,
+      expr
+    );
+  }
+}
+
+function checkProseMath(text: string | undefined, context: string) {
+  if (!text) return;
+  const spans = extractMathSpans(text, context);
+  spans.forEach((expr, idx) => {
+    checkKatexRaw(expr, `${context} [math #${idx + 1}]`);
+  });
+}
+
+const FORBIDDEN_LEGACY_REGEX = /\\hat\s*\{\s*\\delta\s*\}|\\delta\s*\^\s*(?:\*|\{\s*\*\s*\})/;
+
+function checkNoLegacyNotation(text: string | undefined, context: string) {
+  if (!text) return;
+  const match = FORBIDDEN_LEGACY_REGEX.exec(text);
+  if (match) {
+    addError(
+      context,
+      `Forbidden legacy notation "${match[0]}" found in 2026 content`,
+      text.slice(Math.max(0, match.index - 30), match.index + 50)
+    );
+  }
+}
+
+function validateNonEmpty(value: string | undefined, context: string) {
+  if (!value || value.trim().length === 0) {
+    addError(context, 'Required field is missing or empty');
+  }
+}
+
+function validateConstruction(c: FormalConstruction, prefix: string) {
+  validateNonEmpty(c.assumptions, `${prefix}.assumptions`);
+  validateNonEmpty(c.tupleDefinition, `${prefix}.tupleDefinition`);
+
+  checkProseMath(c.assumptions, `${prefix}.assumptions`);
+  checkKatexRaw(c.tupleDefinition, `${prefix}.tupleDefinition`);
+  checkProseMath(c.notes, `${prefix}.notes`);
+
+  checkNoLegacyNotation(c.assumptions, `${prefix}.assumptions`);
+  checkNoLegacyNotation(c.tupleDefinition, `${prefix}.tupleDefinition`);
+  checkNoLegacyNotation(c.notes, `${prefix}.notes`);
+
+  c.transitions.forEach((rule, idx) => {
+    const rCtx = `${prefix}.transitions[${idx}]`;
+    validateNonEmpty(rule.lhs, `${rCtx}.lhs`);
+    validateNonEmpty(rule.rhs, `${rCtx}.rhs`);
+    checkKatexRaw(rule.lhs, `${rCtx}.lhs`);
+    checkKatexRaw(rule.rhs, `${rCtx}.rhs`);
+    checkNoLegacyNotation(rule.lhs, `${rCtx}.lhs`);
+    checkNoLegacyNotation(rule.rhs, `${rCtx}.rhs`);
+    if (rule.condition && rule.condition.trim().length > 0) {
+      checkKatexRaw(rule.condition, `${rCtx}.condition`);
+      checkNoLegacyNotation(rule.condition, `${rCtx}.condition`);
+    }
+  });
+}
+
+function validateProof(p: Proof2026, prefix: string) {
+  validateNonEmpty(p.conclusion, `${prefix}.conclusion`);
+  checkProseMath(p.conclusion, `${prefix}.conclusion`);
+  checkNoLegacyNotation(p.conclusion, `${prefix}.conclusion`);
+
+  if (p.auxiliaryLemma) {
+    validateNonEmpty(p.auxiliaryLemma.statement, `${prefix}.auxiliaryLemma.statement`);
+    validateNonEmpty(p.auxiliaryLemma.proof, `${prefix}.auxiliaryLemma.proof`);
+    checkProseMath(p.auxiliaryLemma.statement, `${prefix}.auxiliaryLemma.statement`);
+    checkProseMath(p.auxiliaryLemma.proof, `${prefix}.auxiliaryLemma.proof`);
+    checkNoLegacyNotation(p.auxiliaryLemma.statement, `${prefix}.auxiliaryLemma.statement`);
+    checkNoLegacyNotation(p.auxiliaryLemma.proof, `${prefix}.auxiliaryLemma.proof`);
+  }
+
+  if (p.kind === 'equivalence') {
+    validateNonEmpty(p.subsetProof, `${prefix}.subsetProof`);
+    validateNonEmpty(p.supersetProof, `${prefix}.supersetProof`);
+    checkProseMath(p.subsetProof, `${prefix}.subsetProof`);
+    checkProseMath(p.supersetProof, `${prefix}.supersetProof`);
+    checkNoLegacyNotation(p.subsetProof, `${prefix}.subsetProof`);
+    checkNoLegacyNotation(p.supersetProof, `${prefix}.supersetProof`);
+  } else {
+    validateNonEmpty(p.nonClosureProof, `${prefix}.nonClosureProof`);
+    checkProseMath(p.nonClosureProof, `${prefix}.nonClosureProof`);
+    checkNoLegacyNotation(p.nonClosureProof, `${prefix}.nonClosureProof`);
+  }
+}
+
+function validateExercise(ex: Exercise, idx: number) {
+  const prefix = `Exercise[${idx}] (${ex.id})`;
+
+  validateNonEmpty(ex.id, `${prefix}.id`);
+  validateNonEmpty(ex.title, `${prefix}.title`);
+  validateNonEmpty(ex.statementProse, `${prefix}.statementProse`);
+  validateNonEmpty(ex.formalDefinition, `${prefix}.formalDefinition`);
+  validateNonEmpty(ex.workedExample.input, `${prefix}.workedExample.input`);
+  validateNonEmpty(ex.workedExample.output, `${prefix}.workedExample.output`);
+  validateNonEmpty(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
+  validateNonEmpty(ex.hint, `${prefix}.hint`);
+  validateNonEmpty(ex.intuition, `${prefix}.intuition`);
+
+  if (ex.flavors.length === 0) {
+    addError(`${prefix}.flavors`, 'Expected at least one construction flavor');
+  }
+  if (ex.sources.length === 0) {
+    addError(`${prefix}.sources`, 'Expected at least one source citation');
+  }
+
+  // Raw LaTeX fields
+  checkKatexRaw(ex.formalDefinition, `${prefix}.formalDefinition`);
+  checkNoLegacyNotation(ex.formalDefinition, `${prefix}.formalDefinition`);
+  checkKatexRaw(ex.workedExample.input, `${prefix}.workedExample.input`);
+  checkKatexRaw(ex.workedExample.output, `${prefix}.workedExample.output`);
+  ex.aliases?.forEach((alias, aIdx) => {
+    if (/[\\^_{}]/.test(alias)) {
+      checkKatexRaw(alias, `${prefix}.aliases[${aIdx}]`);
+    }
+  });
+
+  // Prose fields with inline/display math
+  checkProseMath(ex.disambiguationNote, `${prefix}.disambiguationNote`);
+  checkProseMath(ex.statementProse, `${prefix}.statementProse`);
+  checkProseMath(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
+  checkProseMath(ex.hint, `${prefix}.hint`);
+  checkProseMath(ex.intuition, `${prefix}.intuition`);
+
+  checkNoLegacyNotation(ex.statementProse, `${prefix}.statementProse`);
+  checkNoLegacyNotation(ex.hint, `${prefix}.hint`);
+  checkNoLegacyNotation(ex.intuition, `${prefix}.intuition`);
+
+  validateConstruction(ex.construction, `${prefix}.construction`);
+  validateProof(ex.proof, `${prefix}.proof`);
+
+  // Alternative solutions
+  ex.alternativeSolutions?.forEach((alt, altIdx) => {
+    const altPrefix = `${prefix}.alternativeSolutions[${altIdx}]`;
+    validateNonEmpty(alt.title, `${altPrefix}.title`);
+    validateNonEmpty(alt.intuition, `${altPrefix}.intuition`);
+    checkProseMath(alt.intuition, `${altPrefix}.intuition`);
+    checkNoLegacyNotation(alt.intuition, `${altPrefix}.intuition`);
+    validateConstruction(alt.construction, `${altPrefix}.construction`);
+    validateProof(alt.proof, `${altPrefix}.proof`);
+  });
+
+  // Provenance / Old Comparison checks
+  if (ex.provenance === 'rewritten-y2y3') {
+    if (!ex.oldComparison) {
+      addError(
+        `${prefix}.oldComparison`,
+        'Exercise with provenance "rewritten-y2y3" must include oldComparison'
+      );
+    } else if (ex.oldComparison.oldProofSteps.length === 0) {
+      addError(
+        `${prefix}.oldComparison.oldProofSteps`,
+        'oldComparison.oldProofSteps must be non-empty'
+      );
+    }
+  }
+
+  if (ex.oldComparison) {
+    const ocPrefix = `${prefix}.oldComparison`;
+    validateNonEmpty(ex.oldComparison.sourceLabel, `${ocPrefix}.sourceLabel`);
+    checkProseMath(ex.oldComparison.oldConstructionSummary, `${ocPrefix}.oldConstructionSummary`);
+    ex.oldComparison.oldProofSteps.forEach((step, sIdx) => {
+      validateNonEmpty(step.formula, `${ocPrefix}.oldProofSteps[${sIdx}].formula`);
+      checkKatexRaw(step.formula, `${ocPrefix}.oldProofSteps[${sIdx}].formula`);
+      checkProseMath(step.justification, `${ocPrefix}.oldProofSteps[${sIdx}].justification`);
+    });
+    ex.oldComparison.styleShiftNotes.forEach((note, nIdx) => {
+      validateNonEmpty(note, `${ocPrefix}.styleShiftNotes[${nIdx}]`);
+      checkProseMath(note, `${ocPrefix}.styleShiftNotes[${nIdx}]`);
+    });
+  }
+}
+
+function main() {
+  console.log(`Verifying ${EXERCISES.length} exercises and Exam Guide...`);
+
+  if (EXERCISES.length !== 60) {
+    addError('EXERCISES', `Expected exactly 60 exercises, got ${EXERCISES.length}`);
+  }
+
+  const seenIds = new Set<string>();
+  EXERCISES.forEach((ex, idx) => {
+    if (seenIds.has(ex.id)) {
+      addError(`Exercise[${idx}]`, `Duplicate exercise ID: "${ex.id}"`);
+    }
+    seenIds.add(ex.id);
+    validateExercise(ex, idx);
+  });
+
+  // Validate EXAM_GUIDE
+  EXAM_GUIDE.proofTemplateSteps.forEach((step, idx) => {
+    const ctx = `EXAM_GUIDE.proofTemplateSteps[${idx}]`;
+    validateNonEmpty(step.title, `${ctx}.title`);
+    validateNonEmpty(step.summary, `${ctx}.summary`);
+    validateNonEmpty(step.exampleLatex, `${ctx}.exampleLatex`);
+    checkProseMath(step.summary, `${ctx}.summary`);
+    checkKatexRaw(step.exampleLatex, `${ctx}.exampleLatex`);
+    checkNoLegacyNotation(step.exampleLatex, `${ctx}.exampleLatex`);
+    step.tips.forEach((tip, tIdx) => {
+      checkProseMath(tip, `${ctx}.tips[${tIdx}]`);
+    });
+  });
+
+  EXAM_GUIDE.turnstileProperties.forEach((prop, idx) => {
+    const ctx = `EXAM_GUIDE.turnstileProperties[${idx}]`;
+    validateNonEmpty(prop.name, `${ctx}.name`);
+    validateNonEmpty(prop.formula, `${ctx}.formula`);
+    checkKatexRaw(prop.formula, `${ctx}.formula`);
+    checkProseMath(prop.intuition, `${ctx}.intuition`);
+    checkProseMath(prop.whenToUse, `${ctx}.whenToUse`);
+  });
+
+  EXAM_GUIDE.patternMatrix.forEach((row, idx) => {
+    const ctx = `EXAM_GUIDE.patternMatrix[${idx}]`;
+    validateNonEmpty(row.title, `${ctx}.title`);
+    checkKatexRaw(row.stateShape, `${ctx}.stateShape`);
+    checkProseMath(row.whenToUse, `${ctx}.whenToUse`);
+    checkProseMath(row.keyTrick, `${ctx}.keyTrick`);
+    if (row.exampleExerciseIds.length === 0) {
+      addError(`${ctx}.exampleExerciseIds`, 'Expected at least one exampleExerciseId');
+    }
+    row.exampleExerciseIds.forEach((id) => {
+      if (!seenIds.has(id)) {
+        addError(`${ctx}.exampleExerciseIds`, `Unknown exercise ID "${id}"`);
+      }
+    });
+  });
+
+  EXAM_GUIDE.rubricChecklist.forEach((item, idx) => {
+    const ctx = `EXAM_GUIDE.rubricChecklist[${idx}]`;
+    validateNonEmpty(item.id, `${ctx}.id`);
+    validateNonEmpty(item.criterion, `${ctx}.criterion`);
+    checkProseMath(item.criterion, `${ctx}.criterion`);
+    checkProseMath(item.whyItMatters, `${ctx}.whyItMatters`);
+  });
+
+  EXAM_GUIDE.realExamPitfalls.forEach((pitfall, idx) => {
+    const ctx = `EXAM_GUIDE.realExamPitfalls[${idx}]`;
+    validateNonEmpty(pitfall.title, `${ctx}.title`);
+    checkKatexRaw(pitfall.badExample, `${ctx}.badExample`);
+    checkKatexRaw(pitfall.goodExample, `${ctx}.goodExample`);
+    checkProseMath(pitfall.explanation, `${ctx}.explanation`);
+  });
+
+  if (errors.length > 0) {
+    console.error(`\nVerification FAILED with ${errors.length} error(s):\n`);
+    for (const err of errors) {
+      console.error(`- [${err.context}] ${err.message}`);
+      if (err.snippet) {
+        console.error(`  Snippet: ${err.snippet}`);
+      }
+    }
+    process.exit(1);
+  }
+
+  console.log('All 60 exercises, KaTeX expressions, references, and 2026 notation checks PASSED.');
+}
+
+main();
