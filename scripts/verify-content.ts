@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { EXAM_GUIDE, EXERCISES } from '../src/data/index.ts';
+import { EXAM_GUIDE, EXERCISES, PROOF_BOILERPLATE } from '../src/data/index.ts';
 import type { Exercise, FormalConstruction, Proof2026 } from '../src/data/types.ts';
 
 declare const process: { exit(code?: number): never };
@@ -339,6 +339,71 @@ function main() {
     checkKatexRaw(pitfall.badExample, `${ctx}.badExample`);
     checkKatexRaw(pitfall.goodExample, `${ctx}.goodExample`);
     checkProseMath(pitfall.explanation, `${ctx}.explanation`);
+  });
+
+  // Validate PROOF_BOILERPLATE
+  PROOF_BOILERPLATE.definitionReferences.forEach((item, idx) => {
+    const ctx = `PROOF_BOILERPLATE.definitionReferences[${idx}] (${item.id})`;
+    validateNonEmpty(item.phrase, `${ctx}.phrase`);
+    validateNonEmpty(item.formalDefinitionLatex, `${ctx}.formalDefinitionLatex`);
+    checkProseMath(item.phrase, `${ctx}.phrase`);
+    checkKatexRaw(item.formalDefinitionLatex, `${ctx}.formalDefinitionLatex`);
+    checkProseMath(item.bridgesFrom, `${ctx}.bridgesFrom`);
+    checkProseMath(item.bridgesTo, `${ctx}.bridgesTo`);
+    checkProseMath(item.whenInSubset, `${ctx}.whenInSubset`);
+    checkProseMath(item.whenInSuperset, `${ctx}.whenInSuperset`);
+  });
+
+  PROOF_BOILERPLATE.pipelineComparison.forEach((row, idx) => {
+    const ctx = `PROOF_BOILERPLATE.pipelineComparison[${idx}]`;
+    checkProseMath(row.subsetAction, `${ctx}.subsetAction`);
+    checkProseMath(row.supersetAction, `${ctx}.supersetAction`);
+  });
+
+  PROOF_BOILERPLATE.languageRoles.forEach((card, idx) => {
+    const ctx = `PROOF_BOILERPLATE.languageRoles[${idx}]`;
+    checkProseMath(card.setNotation, `${ctx}.setNotation`);
+    checkProseMath(card.automatonNotation, `${ctx}.automatonNotation`);
+    checkProseMath(card.whichWordsLiveHere, `${ctx}.whichWordsLiveHere`);
+    checkProseMath(card.machineAction, `${ctx}.machineAction`);
+    checkProseMath(card.commonConfusionNote, `${ctx}.commonConfusionNote`);
+  });
+
+  PROOF_BOILERPLATE.flavorBoilerplates.forEach((fb, idx) => {
+    const ctx = `PROOF_BOILERPLATE.flavorBoilerplates[${idx}] (${fb.id})`;
+    if (!seenIds.has(fb.exampleExerciseId)) {
+      addError(`${ctx}.exampleExerciseId`, `Unknown exercise ID "${fb.exampleExerciseId}"`);
+    }
+    checkProseMath(fb.whenToUse, `${ctx}.whenToUse`);
+    for (const [label, setup] of [
+      ['setupTemplate', fb.setupTemplate],
+      ['setupExample', fb.setupExample],
+    ] as const) {
+      checkProseMath(setup.assumptions, `${ctx}.${label}.assumptions`);
+      checkKatexRaw(setup.tupleDefinition, `${ctx}.${label}.tupleDefinition`);
+      checkProseMath(setup.closingLine, `${ctx}.${label}.closingLine`);
+      setup.transitions.forEach((rule, rIdx) => {
+        checkKatexRaw(rule.lhs, `${ctx}.${label}.transitions[${rIdx}].lhs`);
+        checkKatexRaw(rule.rhs, `${ctx}.${label}.transitions[${rIdx}].rhs`);
+        if (rule.condition) {
+          checkKatexRaw(rule.condition, `${ctx}.${label}.transitions[${rIdx}].condition`);
+        }
+      });
+    }
+    fb.subsetSteps.forEach((step, sIdx) => {
+      checkProseMath(step.citationTrigger, `${ctx}.subsetSteps[${sIdx}].citationTrigger`);
+      checkProseMath(step.templateText, `${ctx}.subsetSteps[${sIdx}].templateText`);
+      checkProseMath(step.exampleText, `${ctx}.subsetSteps[${sIdx}].exampleText`);
+      checkNoLegacyNotation(step.templateText, `${ctx}.subsetSteps[${sIdx}].templateText`);
+      checkNoLegacyNotation(step.exampleText, `${ctx}.subsetSteps[${sIdx}].exampleText`);
+    });
+    fb.supersetSteps.forEach((step, sIdx) => {
+      checkProseMath(step.citationTrigger, `${ctx}.supersetSteps[${sIdx}].citationTrigger`);
+      checkProseMath(step.templateText, `${ctx}.supersetSteps[${sIdx}].templateText`);
+      checkProseMath(step.exampleText, `${ctx}.supersetSteps[${sIdx}].exampleText`);
+      checkNoLegacyNotation(step.templateText, `${ctx}.supersetSteps[${sIdx}].templateText`);
+      checkNoLegacyNotation(step.exampleText, `${ctx}.supersetSteps[${sIdx}].exampleText`);
+    });
   });
 
   if (errors.length > 0) {

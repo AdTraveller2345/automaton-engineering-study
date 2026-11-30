@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  FileText,
   Menu,
   Moon,
   RotateCcw,
@@ -12,7 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { EXAM_GUIDE, EXERCISES } from './data';
+import { EXAM_GUIDE, EXERCISES, PROOF_BOILERPLATE } from './data';
 import { useStudyProgress } from './hooks/useStudyProgress';
 import {
   DEFAULT_FILTERS,
@@ -22,8 +23,9 @@ import {
 } from './components/ExerciseSidebar';
 import { ExerciseDetail } from './components/ExerciseDetail';
 import { ExamGuideView } from './components/ExamGuideView';
+import { ProofBoilerplateView } from './components/ProofBoilerplateView';
 
-type ActiveView = 'exercises' | 'guide';
+type ActiveView = 'exercises' | 'boilerplate' | 'guide';
 
 export function App() {
   const {
@@ -253,6 +255,18 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveView('boilerplate')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                activeView === 'boilerplate'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Proof Boilerplate
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveView('guide')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 activeView === 'guide'
@@ -387,6 +401,21 @@ export function App() {
         <button
           type="button"
           onClick={() => {
+            setActiveView('boilerplate');
+            setMobileDrawerOpen(false);
+          }}
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+            activeView === 'boilerplate'
+              ? 'bg-[var(--accent)] text-white'
+              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <FileText className="w-3.5 h-3.5" />
+          Boilerplate
+        </button>
+        <button
+          type="button"
+          onClick={() => {
             setActiveView('guide');
             setMobileDrawerOpen(false);
           }}
@@ -397,12 +426,19 @@ export function App() {
           }`}
         >
           <Compass className="w-3.5 h-3.5" />
-          Exam Strategy
+          Strategy
         </button>
       </div>
 
       {/* Main Content Area */}
-      {activeView === 'guide' ? (
+      {activeView === 'boilerplate' ? (
+        <main className="flex-1 overflow-y-auto">
+          <ProofBoilerplateView
+            data={PROOF_BOILERPLATE}
+            onSelectExercise={handleNavigateFromGuide}
+          />
+        </main>
+      ) : activeView === 'guide' ? (
         <main className="flex-1 overflow-y-auto">
           <ExamGuideView
             guide={EXAM_GUIDE}

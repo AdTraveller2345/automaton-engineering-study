@@ -148,6 +148,79 @@ export interface ExamGuideData {
   }[];
 }
 
+export type BoilerplatePhase = 'unpack' | 'split' | 'switch' | 'glue' | 'conclude';
+
+export type MachineContextTag = 'N' | 'D' | 'N->D' | 'D->N' | 'set';
+
+export interface BoilerplateStep {
+  phase: BoilerplatePhase;
+  phaseLabel: string;
+  machineContext: MachineContextTag;
+  citationTrigger: string;
+  templateText: string;
+  exampleText: string;
+  whyHere: string;
+}
+
+export interface BoilerplateSetupBlock {
+  assumptions: string;
+  tupleDefinition: string;
+  transitions: TransitionRule[];
+  closingLine: string;
+}
+
+export interface FlavorBoilerplate {
+  id: string;
+  title: string;
+  subtitle: string;
+  flavor: ConstructionFlavor;
+  exampleExerciseId: string;
+  exampleName: string;
+  whenToUse: string;
+  setupTemplate: BoilerplateSetupBlock;
+  setupExample: BoilerplateSetupBlock;
+  subsetSteps: BoilerplateStep[];
+  supersetSteps: BoilerplateStep[];
+  copyablePlainText: string;
+  copyableLatex: string;
+}
+
+export interface DefinitionReferenceItem {
+  id: string;
+  phrase: string;
+  sourceSlide: string;
+  formalDefinitionLatex: string;
+  bridgesFrom: string;
+  bridgesTo: string;
+  whenInSubset: string;
+  whenInSuperset: string;
+}
+
+export interface PipelineComparisonRow {
+  stage: string;
+  phase: BoilerplatePhase;
+  subsetAction: string;
+  subsetMachine: string;
+  supersetAction: string;
+  supersetMachine: string;
+}
+
+export interface LanguageRoleCard {
+  role: string;
+  setNotation: string;
+  automatonNotation: string;
+  whichWordsLiveHere: string;
+  machineAction: string;
+  commonConfusionNote: string;
+}
+
+export interface ProofBoilerplateData {
+  definitionReferences: DefinitionReferenceItem[];
+  pipelineComparison: PipelineComparisonRow[];
+  languageRoles: LanguageRoleCard[];
+  flavorBoilerplates: FlavorBoilerplate[];
+}
+
 export const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
   foundations: 'Foundations',
   'unary-basic': 'Unary: Quotients & Deletions',
