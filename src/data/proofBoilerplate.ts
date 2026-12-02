@@ -227,10 +227,10 @@ export const PROOF_BOILERPLATE: ProofBoilerplateData = {
           phase: 'glue',
           phaseLabel: '5. Glue in D & Conclude',
           machineContext: 'D',
-          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $f$`,
-          templateText: String.raw`**By properties of $\vdash^*$** it follows that $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$, so $uw \in \mathcal{L}(D) = L$. Therefore, **by definition of $f$**, we have that $w \in f(L)$.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$ ... By definition of $f$`,
+          templateText: String.raw`**By properties of $\vdash^*$** (independence of future input and transitivity) it follows that $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$, so **by definition of $\mathcal{L}$**, $uw \in \mathcal{L}(D) = L$. Therefore, **by definition of $f$**, we have that $w \in f(L)$.`,
           exampleText: String.raw`**By properties of $\vdash^*$** it follows that $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$, so $uw \in \mathcal{L}(D)$. Therefore, **by definition** we have that $w \in \mathit{Suffix}(L)$.`,
-          whyHere: 'Combines the two D-runs via independence of future input + transitivity, then applies the definition of f(L).',
+          whyHere: 'Combines the two D-runs via independence of future input + transitivity, then applies the definition of L and f(L).',
         },
       ],
       supersetSteps: [
@@ -238,8 +238,8 @@ export const PROOF_BOILERPLATE: ProofBoilerplateData = {
           phase: 'unpack',
           phaseLabel: '1. Unpack f(L) & L(D)',
           machineContext: 'D',
-          citationTrigger: String.raw`By definition of $f$ ... Since $L = \mathcal{L}(D)$`,
-          templateText: String.raw`Let $w \in f(L)$. **By definition of $f$**, pick $u \in \Sigma^*$ such that $uw \in L$. **Since $L = \mathcal{L}(D)$**, there exists $q_f \in F$ such that $(q_0, uw) \vdash_D^* (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`By definition of $f$ ... Since $L = \mathcal{L}(D)$, by definition of $\mathcal{L}$`,
+          templateText: String.raw`Let $w \in f(L)$. **By definition of $f$**, pick $u \in \Sigma^*$ such that $uw \in L$. **Since $L = \mathcal{L}(D)$, by definition of $\mathcal{L}$**, there exists $q_f \in F$ such that $(q_0, uw) \vdash_D^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`Let $w \in \mathit{Suffix}(L)$. **By definition of $\mathit{Suffix}$**, pick $u \in \Sigma^*$ such that $uw \in L$. **Since $L = \mathcal{L}(D)$** there exists $q_f \in F$ such that $(q_0, uw) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Extracts the witness prefix u and converts uw ∈ L into a full run in D.',
         },
@@ -247,8 +247,8 @@ export const PROOF_BOILERPLATE: ProofBoilerplateData = {
           phase: 'split',
           phaseLabel: '2. Split Run in D',
           machineContext: 'D',
-          citationTrigger: String.raw`Expanding this computation`,
-          templateText: String.raw`**Expanding this computation** yields some $q \in Q$ with $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$ (so $(q_0, u) \vdash_D^* (q, \varepsilon)$).`,
+          citationTrigger: String.raw`Expanding this computation ... By properties of $\vdash^*$`,
+          templateText: String.raw`**Expanding this computation** yields some $q \in Q$ with $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$, so **by properties of $\vdash^*$ (independence of future input)** we have $(q_0, u) \vdash_D^* (q, \varepsilon)$.`,
           exampleText: String.raw`**Expanding this computation** yields some $q \in Q$ with $(q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Uses computation expansion to find the state q ∈ Q reached in D right after reading prefix u.',
         },
@@ -256,8 +256,8 @@ export const PROOF_BOILERPLATE: ProofBoilerplateData = {
           phase: 'switch',
           phaseLabel: '3. Switch D → N (Both Pieces)',
           machineContext: 'D->N',
-          citationTrigger: String.raw`By definition of $\delta'$`,
-          templateText: String.raw`**By definition of $\delta'$** it follows that $(q_0', w) \vdash_N (q, w)$ (via the $\varepsilon$-transition) and $(q, w) \vdash_N^* (q_f, \varepsilon)$ (via the normal transitions).`,
+          citationTrigger: String.raw`By definition of $\delta'$ ... Since $N$ inherits the transitions from $D$`,
+          templateText: String.raw`**By definition of $\delta'$** it follows that $q \in \delta'(q_0', \varepsilon)$, hence $(q_0', w) \vdash_N (q, w)$; moreover, **since $N$ inherits the transitions from $D$**, we have $(q, w) \vdash_N^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`**By definition of $\delta'$** it follows that $(q_0', w) \vdash_N (q, w)$ (the $\varepsilon$-transitions) and $(q, w) \vdash_N^* (q_f, \varepsilon)$ (normal transitions).`,
           whyHere: 'Verifies that (q₀, u) ⊢*_D (q, ε) triggers q ∈ δ\'(q₀\', ε) and normal transitions copy (q, w) ⊢*_D (q_f, ε).',
         },
@@ -265,8 +265,8 @@ export const PROOF_BOILERPLATE: ProofBoilerplateData = {
           phase: 'glue',
           phaseLabel: '4. Glue in N & Conclude',
           machineContext: 'N',
-          citationTrigger: String.raw`Hence, $w \in \mathcal{L}(N)$ as demonstrated by the computation`,
-          templateText: String.raw`**Hence, $w \in \mathcal{L}(N)$ as demonstrated by the computation** $(q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon)$ with $q_f \in F$.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$`,
+          templateText: String.raw`**By properties of $\vdash^*$** (transitivity), we obtain $(q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon)$ with $q_f \in F$, so **by definition of $\mathcal{L}$**, $w \in \mathcal{L}(N)$.`,
           exampleText: String.raw`**Hence, $w \in \mathcal{L}(N)$ as demonstrated by the computation** $(q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon)$.`,
           whyHere: 'Chains the ε-step and normal steps into a complete accepting run in N.',
         },
@@ -280,9 +280,9 @@ We construct the NFA N = (Q ∪ {q₀'}, Σ, δ', q₀', F) where q₀' ∉ Q is
 
 We show that L(N) = f(L) by two set inclusions.
 
-⊆: Let w ∈ L(N). By definition of L there is q_f ∈ F with (q₀', w) ⊢*_N (q_f, ε). Since q₀' is not accepting in N, by the structure of N, there must be q ∈ Q such that (q₀', w) ⊢_N (q, w) ⊢*_N (q_f, ε). Then by definition of δ' there exists u ∈ Σ* such that (q₀, u) ⊢*_D (q, ε). Moreover, since N inherits the transitions from D, we have that (q, w) ⊢*_D (q_f, ε). By properties of ⊢* it follows that (q₀, uw) ⊢*_D (q, w) ⊢*_D (q_f, ε), so uw ∈ L(D) = L. Therefore, by definition of f, we have that w ∈ f(L).
+⊆: Let w ∈ L(N). By definition of L there is q_f ∈ F with (q₀', w) ⊢*_N (q_f, ε). Since q₀' is not accepting in N, by the structure of N, there must be q ∈ Q such that (q₀', w) ⊢_N (q, w) ⊢*_N (q_f, ε). Then by definition of δ' there exists u ∈ Σ* such that (q₀, u) ⊢*_D (q, ε). Moreover, since N inherits the transitions from D, we have that (q, w) ⊢*_D (q_f, ε). By properties of ⊢* (independence of future input and transitivity) it follows that (q₀, uw) ⊢*_D (q, w) ⊢*_D (q_f, ε), so by definition of L, uw ∈ L(D) = L. Therefore, by definition of f, we have that w ∈ f(L).
 
-⊇: Let w ∈ f(L). By definition of f, pick u ∈ Σ* such that uw ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F such that (q₀, uw) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q with (q₀, uw) ⊢*_D (q, w) ⊢*_D (q_f, ε). By definition of δ' it follows that (q₀', w) ⊢_N (q, w) (the ε-transition) and (q, w) ⊢*_N (q_f, ε) (normal transitions). Hence, w ∈ L(N) as demonstrated by the computation (q₀', w) ⊢_N (q, w) ⊢*_N (q_f, ε) with q_f ∈ F.
+⊇: Let w ∈ f(L). By definition of f, pick u ∈ Σ* such that uw ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F such that (q₀, uw) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q with (q₀, uw) ⊢*_D (q, w) ⊢*_D (q_f, ε), so by properties of ⊢* (independence of future input) we have (q₀, u) ⊢*_D (q, ε). By definition of δ' it follows that q ∈ δ'(q₀', ε), hence (q₀', w) ⊢_N (q, w); moreover, since N inherits the transitions from D, we have (q, w) ⊢*_N (q_f, ε). By properties of ⊢* (transitivity), (q₀', w) ⊢_N (q, w) ⊢*_N (q_f, ε) with q_f ∈ F, so by definition of L we conclude w ∈ L(N).
 
 Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
       copyableLatex: String.raw`\text{Let } L \text{ be a regular language. Pick a DFA } D = (Q, \Sigma, \delta, q_0, F) \text{ that accepts } L.
@@ -296,9 +296,9 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
 
 \text{We show that } \mathcal{L}(N) = f(L) \text{ by two set inclusions.}
 
-\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L} \text{ there is } q_f \in F \text{ with } (q_0', w) \vdash_N^* (q_f, \varepsilon). \text{ Since } q_0' \notin F, \text{ by the structure of } N, \text{ there must be } q \in Q \text{ such that } (q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon). \text{ Then by definition of } \delta' \text{ there exists } u \in \Sigma^* \text{ such that } (q_0, u) \vdash_D^* (q, \varepsilon). \text{ Moreover, since } N \text{ inherits the transitions from } D, \text{ we have } (q, w) \vdash_D^* (q_f, \varepsilon). \text{ By properties of } \vdash^* \text{ it follows that } (q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon), \text{ so } uw \in \mathcal{L}(D) = L. \text{ Therefore, by definition of } f, \text{ we have } w \in f(L).
+\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L} \text{ there is } q_f \in F \text{ with } (q_0', w) \vdash_N^* (q_f, \varepsilon). \text{ Since } q_0' \notin F, \text{ by the structure of } N, \text{ there must be } q \in Q \text{ such that } (q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon). \text{ Then by definition of } \delta' \text{ there exists } u \in \Sigma^* \text{ such that } (q_0, u) \vdash_D^* (q, \varepsilon). \text{ Moreover, since } N \text{ inherits the transitions from } D, \text{ we have } (q, w) \vdash_D^* (q_f, \varepsilon). \text{ By properties of } \vdash^* \text{ it follows that } (q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon), \text{ so by definition of } \mathcal{L}, \; uw \in \mathcal{L}(D) = L. \text{ Therefore, by definition of } f, \text{ we have } w \in f(L).
 
-\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f, \text{ pick } u \in \Sigma^* \text{ such that } uw \in L. \text{ Since } L = \mathcal{L}(D), \text{ there exists } q_f \in F \text{ such that } (q_0, uw) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields some } q \in Q \text{ with } (q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon). \text{ By definition of } \delta' \text{ it follows that } (q_0', w) \vdash_N (q, w) \text{ and } (q, w) \vdash_N^* (q_f, \varepsilon). \text{ Hence, } w \in \mathcal{L}(N) \text{ as demonstrated by } (q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon).`,
+\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f, \text{ pick } u \in \Sigma^* \text{ such that } uw \in L. \text{ Since } L = \mathcal{L}(D), \text{ by definition of } \mathcal{L} \text{ there exists } q_f \in F \text{ such that } (q_0, uw) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields some } q \in Q \text{ with } (q_0, uw) \vdash_D^* (q, w) \vdash_D^* (q_f, \varepsilon), \text{ so by properties of } \vdash^* \text{ we have } (q_0, u) \vdash_D^* (q, \varepsilon). \text{ By definition of } \delta' \text{ we have } (q_0', w) \vdash_N (q, w), \text{ and since } N \text{ inherits the transitions from } D, \; (q, w) \vdash_N^* (q_f, \varepsilon). \text{ By properties of } \vdash^*, \; (q_0', w) \vdash_N (q, w) \vdash_N^* (q_f, \varepsilon) \text{ with } q_f \in F, \text{ so by definition of } \mathcal{L}, \; w \in \mathcal{L}(N).`,
     },
     {
       id: 'multi-copy',
@@ -385,8 +385,8 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phase: 'switch',
           phaseLabel: '3. Switch N → D (Bridge Step)',
           machineContext: 'N->D',
-          citationTrigger: String.raw`By definition of $\delta'$`,
-          templateText: String.raw`From the bridge transition $(\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v)$, **by definition of $\delta'$**, there exists $x \in \Sigma$ such that $\delta(q, x) = q'$, so $(q, x) \vdash_D (q', \varepsilon)$.`,
+          citationTrigger: String.raw`By definition of $\delta'$ ... By definition of $\vdash_D$`,
+          templateText: String.raw`From the bridge transition $(\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v)$, **by definition of $\delta'$**, there exists $x \in \Sigma$ such that $\delta(q, x) = q'$, so **by definition of $\vdash_D$**, $(q, x) \vdash_D (q', \varepsilon)$.`,
           exampleText: String.raw`From the $\varepsilon$-transition $(\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v)$ it follows **by definition of $\delta'$** that there is $x \in \Sigma$ such that $\delta(q, x) = q'$. Therefore $(q, x) \vdash_D (q', \varepsilon)$.`,
           whyHere: 'Translates the 1 → 2 stage jump in N into the skipped/modified step in D.',
         },
@@ -394,8 +394,8 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phase: 'switch',
           phaseLabel: '4. Switch N → D (Stage 1 & Stage 2)',
           machineContext: 'N->D',
-          citationTrigger: String.raw`Since $N$ copies transitions from $D$ in its normal transitions`,
-          templateText: String.raw`**Since $N$ copies transitions from $D$ in its normal transitions**, from $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v)$ we get $(q_0, u) \vdash_D^* (q, \varepsilon)$, and from $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$ we get $(q', v) \vdash_D^* (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`Since $N$ copies transitions from $D$ ... By properties of $\vdash^*$`,
+          templateText: String.raw`**Since $N$ copies transitions from $D$ in its normal transitions**, by properties of $\vdash^*$ (independence of future input), from $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v)$ we get $(q_0, u) \vdash_D^* (q, \varepsilon)$, and from $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$ we get $(q', v) \vdash_D^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`**Since $N$ copies transitions from $D$ in its normal transitions**, from $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v)$ it follows that $(q_0, u) \vdash_D^* (q, \varepsilon)$, and from $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$ it follows that $(q', v) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Converts both Stage 1 (on u) and Stage 2 (on v) from N back to D.',
         },
@@ -403,8 +403,8 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phase: 'glue',
           phaseLabel: '5. Glue in D & Conclude',
           machineContext: 'D',
-          citationTrigger: String.raw`Putting these three together (by properties of $\vdash^*$) ... By definition of $f$`,
-          templateText: String.raw`**Putting these three together** (by properties of $\vdash^*$), it follows that $(q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon)$, hence $uxv \in \mathcal{L}(D) = L$. Therefore, **by definition of $f$**, $w = uv \in f(L)$ as needed.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$ ... By definition of $f$`,
+          templateText: String.raw`**Putting these three together by properties of $\vdash^*$** (independence of future input and transitivity), it follows that $(q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon)$, hence **by definition of $\mathcal{L}$**, $uxv \in \mathcal{L}(D) = L$. Therefore, **by definition of $f$**, $w = uv \in f(L)$ as needed.`,
           exampleText: String.raw`**Putting these three together** it follows that $(q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon)$, hence $uxv \in \mathcal{L}(D) = L$. Hence, $w = uv \in \mathit{DropOut}(L)$ as needed.`,
           whyHere: 'Stitches the three D-segments into one accepting run of uxv in D.',
         },
@@ -414,8 +414,8 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phase: 'unpack',
           phaseLabel: '1. Unpack f(L) & L(D)',
           machineContext: 'D',
-          citationTrigger: String.raw`By definition of $f$ ... Since $L = \mathcal{L}(D)$`,
-          templateText: String.raw`Let $w \in f(L)$. **By definition of $f$**, there exist $u, v \in \Sigma^*$ and $x \in \Sigma$ such that $w = uv$ and $uxv \in L$. **Since $L = \mathcal{L}(D)$**, there exists $q_f \in F$ with $(q_0, uxv) \vdash_D^* (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`By definition of $f$ ... Since $L = \mathcal{L}(D)$, by definition of $\mathcal{L}$`,
+          templateText: String.raw`Let $w \in f(L)$. **By definition of $f$**, there exist $u, v \in \Sigma^*$ and $x \in \Sigma$ such that $w = uv$ and $uxv \in L$. **Since $L = \mathcal{L}(D)$, by definition of $\mathcal{L}$**, there exists $q_f \in F$ with $(q_0, uxv) \vdash_D^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`Let $w \in \mathit{DropOut}(L)$. **By definition** there exist $u, v \in \Sigma^*$ and $x \in \Sigma$ such that $w = uv$ and $uxv \in L$. **Since $L = \mathcal{L}(D)$**, there exists $q_f \in F$ with $(q_0, uxv) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Unpacks w ∈ f(L) into witness parts u, x, v and an accepting run of uxv in D.',
         },
@@ -433,7 +433,7 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phaseLabel: '3. Switch D → N (Bridge & Normal Stages)',
           machineContext: 'D->N',
           citationTrigger: String.raw`By definition of $\vdash_D$ and $\delta'$ ... Since $N$ inherits the transitions from $D$`,
-          templateText: String.raw`From $(q, xv) \vdash_D (q', v)$ we have $\delta(q, x) = q'$, so **by definition of $\delta'$**, $\langle q', 2 \rangle \in \delta'(\langle q, 1 \rangle, \varepsilon)$, hence $(\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v)$. Moreover, **since $N$ inherits the transitions from $D$**, we have $(\langle q_0, 1 \rangle, u) \vdash_N^* (\langle q, 1 \rangle, \varepsilon)$ and $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$.`,
+          templateText: String.raw`From $(q, xv) \vdash_D (q', v)$, **by definition of $\vdash_D$** we have $\delta(q, x) = q'$, so **by definition of $\delta'$**, $\langle q', 2 \rangle \in \delta'(\langle q, 1 \rangle, \varepsilon)$, hence $(\langle q, 1 \rangle, \varepsilon) \vdash_N (\langle q', 2 \rangle, \varepsilon)$. Moreover, **by properties of $\vdash_D^*$ (independence of future input)** and **since $N$ inherits the transitions from $D$**, we have $(\langle q_0, 1 \rangle, u) \vdash_N^* (\langle q, 1 \rangle, \varepsilon)$ and $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$.`,
           exampleText: String.raw`Since $\delta(q, x) = q'$ it follows **by definition of $\delta'$** that $\langle q', 2 \rangle \in \delta'(\langle q, 1 \rangle, \varepsilon)$, hence $(\langle q, 1 \rangle, \varepsilon) \vdash_N (\langle q', 2 \rangle, \varepsilon)$. Moreover **since $N$ inherits the transitions from $D$**, we have that $(\langle q_0, 1 \rangle, u) \vdash_N^* (\langle q, 1 \rangle, \varepsilon)$ and $(\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$.`,
           whyHere: 'Lifts each of the three segments (u in Copy 1, x as the 1 → 2 jump, v in Copy 2) into N.',
         },
@@ -441,8 +441,8 @@ Thus, there is an NFA that accepts f(L), so f(L) is regular.`,
           phase: 'glue',
           phaseLabel: '4. Glue in N & Conclude',
           machineContext: 'N',
-          citationTrigger: String.raw`Therefore, $w = uv$ is accepted by $N$ as follows`,
-          templateText: String.raw`**Therefore, $w = uv$ is accepted by $N$ as follows:** $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$ with $\langle q_f, 2 \rangle \in F \times \{2\}$, so $w \in \mathcal{L}(N)$.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$`,
+          templateText: String.raw`**By properties of $\vdash^*$** (independence of future input and transitivity), $w = uv$ is accepted by $N$ via $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$ with $\langle q_f, 2 \rangle \in F \times \{2\}$, so **by definition of $\mathcal{L}$**, $w \in \mathcal{L}(N)$.`,
           exampleText: String.raw`**Therefore, $w = uv$ is accepted by $N$ as follows** $(\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon)$.`,
           whyHere: 'Combines the three N-segments into a single accepting run in N.',
         },
@@ -458,14 +458,14 @@ We show that L(N) = f(L) by showing two set inclusions.
 
 ⊆: Let w ∈ L(N). By definition of L, there exists q_f ∈ F such that (⟨q₀, 1⟩, w) ⊢*_N (⟨q_f, 2⟩, ε). By the structure of N, this NFA computation must switch from stage 1 to stage 2. More formally, there exist u, v ∈ Σ* such that w = uv and there exist q, q' ∈ Q such that:
   (⟨q₀, 1⟩, uv) ⊢*_N (⟨q, 1⟩, v) ⊢_N (⟨q', 2⟩, v) ⊢*_N (⟨q_f, 2⟩, ε).
-• Since N copies transitions from D in its normal transitions, from (⟨q₀, 1⟩, uv) ⊢*_N (⟨q, 1⟩, v) it follows that (q₀, u) ⊢*_D (q, ε).
-• From the transition (⟨q, 1⟩, v) ⊢_N (⟨q', 2⟩, v), by definition of δ', there is x ∈ Σ such that δ(q, x) = q', so (q, x) ⊢_D (q', ε).
+• Since N copies transitions from D in its normal transitions, by properties of ⊢* (independence of future input), from (⟨q₀, 1⟩, uv) ⊢*_N (⟨q, 1⟩, v) it follows that (q₀, u) ⊢*_D (q, ε).
+• From the transition (⟨q, 1⟩, v) ⊢_N (⟨q', 2⟩, v), by definition of δ', there is x ∈ Σ such that δ(q, x) = q', so by definition of ⊢_D, (q, x) ⊢_D (q', ε).
 • Since N copies transitions from D in its normal transitions, from (⟨q', 2⟩, v) ⊢*_N (⟨q_f, 2⟩, ε) it follows that (q', v) ⊢*_D (q_f, ε).
-Putting these three together (by properties of ⊢*), we obtain (q₀, uxv) ⊢*_D (q, xv) ⊢_D (q', v) ⊢*_D (q_f, ε), hence uxv ∈ L(D) = L. Therefore, by definition of f, w = uv ∈ f(L) as needed.
+Putting these three together by properties of ⊢* (independence of future input and transitivity), we obtain (q₀, uxv) ⊢*_D (q, xv) ⊢_D (q', v) ⊢*_D (q_f, ε), hence by definition of L, uxv ∈ L(D) = L. Therefore, by definition of f, w = uv ∈ f(L) as needed.
 
-⊇: Let w ∈ f(L). By definition of f, there exist u, v ∈ Σ* and x ∈ Σ such that w = uv and uxv ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F with (q₀, uxv) ⊢*_D (q_f, ε). Expanding this computation yields q, q' ∈ Q such that (q₀, uxv) ⊢*_D (q, xv) ⊢_D (q', v) ⊢*_D (q_f, ε). By definition of ⊢_D we know δ(q, x) = q'. Then by definition of δ' we have ⟨q', 2⟩ ∈ δ'(⟨q, 1⟩, ε), hence (⟨q, 1⟩, v) ⊢_N (⟨q', 2⟩, v). Moreover, since N inherits the transitions from D, we have (⟨q₀, 1⟩, u) ⊢*_N (⟨q, 1⟩, ε) and (⟨q', 2⟩, v) ⊢*_N (⟨q_f, 2⟩, ε). Therefore, w = uv is accepted by N via:
+⊇: Let w ∈ f(L). By definition of f, there exist u, v ∈ Σ* and x ∈ Σ such that w = uv and uxv ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F with (q₀, uxv) ⊢*_D (q_f, ε). Expanding this computation yields q, q' ∈ Q such that (q₀, uxv) ⊢*_D (q, xv) ⊢_D (q', v) ⊢*_D (q_f, ε). By definition of ⊢_D we know δ(q, x) = q'. Then by definition of δ' we have ⟨q', 2⟩ ∈ δ'(⟨q, 1⟩, ε), hence (⟨q, 1⟩, ε) ⊢_N (⟨q', 2⟩, ε). Moreover, by properties of ⊢* (independence of future input) and since N inherits the transitions from D, we have (⟨q₀, 1⟩, u) ⊢*_N (⟨q, 1⟩, ε) and (⟨q', 2⟩, v) ⊢*_N (⟨q_f, 2⟩, ε). By properties of ⊢* (independence of future input and transitivity), w = uv is accepted by N via:
   (⟨q₀, 1⟩, uv) ⊢*_N (⟨q, 1⟩, v) ⊢_N (⟨q', 2⟩, v) ⊢*_N (⟨q_f, 2⟩, ε)
-with ⟨q_f, 2⟩ ∈ F × {2}, so w ∈ L(N) as required.
+with ⟨q_f, 2⟩ ∈ F × {2}, so by definition of L, w ∈ L(N) as required.
 
 Since NFA N recognizes f(L), it follows that f(L) is regular.`,
       copyableLatex: String.raw`\text{Let } L \text{ be a regular language and consider a DFA } D = (Q, \Sigma, \delta, q_0, F) \text{ that accepts } L.
@@ -479,9 +479,9 @@ Since NFA N recognizes f(L), it follows that f(L) is regular.`,
 
 \text{We show that } \mathcal{L}(N) = f(L) \text{ by showing two set inclusions.}
 
-\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L}, \text{ there exists } q_f \in F \text{ such that } (\langle q_0, 1 \rangle, w) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon). \text{ By the structure of } N, \text{ this computation must switch from stage 1 to stage 2. More formally, there exist } u, v \in \Sigma^* \text{ with } w = uv \text{ and } q, q' \in Q \text{ such that } (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon). \text{ By definition of } \delta', \text{ there is } x \in \Sigma \text{ with } \delta(q, x) = q', \text{ so } (q, x) \vdash_D (q', \varepsilon). \text{ Moreover, since } N \text{ copies transitions from } D, \text{ we know } (q_0, u) \vdash_D^* (q, \varepsilon) \text{ and } (q', v) \vdash_D^* (q_f, \varepsilon). \text{ Putting these together yields } (q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon), \text{ so } uxv \in \mathcal{L}(D) = L, \text{ hence } w = uv \in f(L).
+\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L}, \text{ there exists } q_f \in F \text{ such that } (\langle q_0, 1 \rangle, w) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon). \text{ By the structure of } N, \text{ this computation must switch from stage 1 to stage 2. More formally, there exist } u, v \in \Sigma^* \text{ with } w = uv \text{ and } q, q' \in Q \text{ such that } (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon). \text{ By definition of } \delta', \text{ there is } x \in \Sigma \text{ with } \delta(q, x) = q', \text{ so by definition of } \vdash_D, \; (q, x) \vdash_D (q', \varepsilon). \text{ Moreover, since } N \text{ copies transitions from } D, \text{ by properties of } \vdash^* \text{ we know } (q_0, u) \vdash_D^* (q, \varepsilon) \text{ and } (q', v) \vdash_D^* (q_f, \varepsilon). \text{ Putting these together by properties of } \vdash^* \text{ yields } (q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon), \text{ so by definition of } \mathcal{L}, \; uxv \in \mathcal{L}(D) = L, \text{ hence by definition of } f, \; w = uv \in f(L).
 
-\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f, \text{ there exist } u, v \in \Sigma^* \text{ and } x \in \Sigma \text{ with } w = uv \text{ and } uxv \in L. \text{ Since } L = \mathcal{L}(D), \text{ there exists } q_f \in F \text{ with } (q_0, uxv) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields } q, q' \in Q \text{ with } (q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon). \text{ Since } \delta(q, x) = q', \text{ by definition of } \delta' \text{ we have } (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v), \text{ and since } N \text{ inherits transitions from } D \text{ we have } (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon), \text{ so } w \in \mathcal{L}(N).`,
+\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f, \text{ there exist } u, v \in \Sigma^* \text{ and } x \in \Sigma \text{ with } w = uv \text{ and } uxv \in L. \text{ Since } L = \mathcal{L}(D), \text{ by definition of } \mathcal{L} \text{ there exists } q_f \in F \text{ with } (q_0, uxv) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields } q, q' \in Q \text{ with } (q_0, uxv) \vdash_D^* (q, xv) \vdash_D (q', v) \vdash_D^* (q_f, \varepsilon). \text{ By definition of } \vdash_D \text{ we have } \delta(q, x) = q', \text{ so by definition of } \delta' \text{ we have } (\langle q, 1 \rangle, \varepsilon) \vdash_N (\langle q', 2 \rangle, \varepsilon), \text{ and since } N \text{ inherits transitions from } D, \text{ by properties of } \vdash^* \text{ we obtain } (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon) \text{ with } \langle q_f, 2 \rangle \in F \times \{2\}, \text{ so by definition of } \mathcal{L}, \; w \in \mathcal{L}(N).`,
     },
     {
       id: 'shift-dfa',
@@ -526,8 +526,8 @@ Since NFA N recognizes f(L), it follows that f(L) is regular.`,
           phase: 'glue',
           phaseLabel: '3. Glue in D & Conclude',
           machineContext: 'D',
-          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $f$`,
-          templateText: String.raw`**By properties of $\vdash^*$**, it follows that $(q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon)$, so $wv \in \mathcal{L}(D) = A$. Therefore, **by definition of $f$**, $w \in f(A, B)$.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$ ... By definition of $f$`,
+          templateText: String.raw`**By properties of $\vdash^*$** (independence of future input and transitivity), it follows that $(q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon)$, so **by definition of $\mathcal{L}$**, $wv \in \mathcal{L}(D) = A$. Therefore, **by definition of $f$**, $w \in f(A, B)$.`,
           exampleText: String.raw`**By properties of $\vdash^*$** it follows that $(q_0, wv) \vdash_D^* (q_f, \varepsilon)$. So, $wv \in \mathcal{L}(D)$, and therefore $w \in \mathit{RightQuotient}(A, B)$.`,
           whyHere: 'Glues (q₀, w) ⊢*_D (q, ε) and (q, v) ⊢*_D (q_f, ε) into an accepting run of wv in D.',
         },
@@ -537,8 +537,8 @@ Since NFA N recognizes f(L), it follows that f(L) is regular.`,
           phase: 'unpack',
           phaseLabel: '1. Unpack f(L) & L(D)',
           machineContext: 'D',
-          citationTrigger: String.raw`By definition of $f$ ... Since $\mathcal{L}(D) = A$`,
-          templateText: String.raw`Let $w \in f(A, B)$. **By definition of $f$**, there is $v \in B$ such that $wv \in A$. **Since $\mathcal{L}(D) = A$**, there exists $q_f \in F$ such that $(q_0, wv) \vdash_D^* (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`By definition of $f$ ... Since $\mathcal{L}(D) = A$, by definition of $\mathcal{L}$`,
+          templateText: String.raw`Let $w \in f(A, B)$. **By definition of $f$**, there is $v \in B$ such that $wv \in A$. **Since $\mathcal{L}(D) = A$, by definition of $\mathcal{L}$**, there exists $q_f \in F$ such that $(q_0, wv) \vdash_D^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`Let $w \in \mathit{RightQuotient}(A, B)$. Then there is $v \in B$ such that $wv \in A$. **Since $\mathcal{L}(D) = A$**, there exists $q_f \in F$ such that $(q_0, wv) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Unpacks w ∈ f(A, B) into wv ∈ A and an accepting run of wv in D.',
         },
@@ -546,8 +546,8 @@ Since NFA N recognizes f(L), it follows that f(L) is regular.`,
           phase: 'split',
           phaseLabel: '2. Split Run in D',
           machineContext: 'D',
-          citationTrigger: String.raw`Expanding this computation`,
-          templateText: String.raw`**Expanding this computation** yields some $q \in Q$ such that $(q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon)$ (so $(q_0, w) \vdash_D^* (q, \varepsilon)$).`,
+          citationTrigger: String.raw`Expanding this computation ... By properties of $\vdash^*$`,
+          templateText: String.raw`**Expanding this computation** yields some $q \in Q$ such that $(q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon)$, so **by properties of $\vdash^*$ (independence of future input)** we have $(q_0, w) \vdash_D^* (q, \varepsilon)$.`,
           exampleText: String.raw`**Expanding this computation** yields some $q \in Q$ such that $(q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Finds the intermediate state q reached in D after reading w.',
         },
@@ -555,8 +555,8 @@ Since NFA N recognizes f(L), it follows that f(L) is regular.`,
           phase: 'switch',
           phaseLabel: '3. Verify q ∈ F\' & Switch D → D\'',
           machineContext: 'D->N',
-          citationTrigger: String.raw`By definition of $F'$ ... Since $D'$ has the same transitions as $D$`,
-          templateText: String.raw`Because $v \in B$, $q_f \in F$, and $(q, v) \vdash_D^* (q_f, \varepsilon)$, **by definition of $F'$** it follows that $q \in F'$. **Since $D'$ has the same transitions as $D$**, we have $(q_0, w) \vdash_{D'}^* (q, \varepsilon)$ with $q \in F'$, and therefore $w \in \mathcal{L}(D')$.`,
+          citationTrigger: String.raw`By definition of $F'$ ... Since $D'$ has the same transitions as $D$ ... By definition of $\mathcal{L}$`,
+          templateText: String.raw`Because $v \in B$, $q_f \in F$, and $(q, v) \vdash_D^* (q_f, \varepsilon)$, **by definition of $F'$** it follows that $q \in F'$. **Since $D'$ has the same transitions as $D$**, we have $(q_0, w) \vdash_{D'}^* (q, \varepsilon)$ with $q \in F'$, and therefore **by definition of $\mathcal{L}$**, $w \in \mathcal{L}(D')$.`,
           exampleText: String.raw`Because $v \in B$ and $q_f \in F$ it follows **by definition of $F'$** that $q \in F'$. Hence, $(q_0, w) \vdash_{D'}^* (q, \varepsilon)$ with $q \in F'$, and therefore $w \in \mathcal{L}(D')$.`,
           whyHere: 'Shows q qualifies as a final state in F\' and transfers (q₀, w) ⊢*_D (q, ε) to D\'.',
         },
@@ -567,9 +567,9 @@ We construct the DFA D' = (Q, Σ, δ, q₀, F') where
 
 We verify that L(D') = f(L) by two set inclusions.
 
-⊆: Let w ∈ L(D'). By definition of L there is q ∈ F' such that (q₀, w) ⊢*_{D'} (q, ε). By definition of F' there exists v ∈ Σ* and q_f ∈ F such that (q, v) ⊢*_D (q_f, ε). Since D' has the same transitions as D, we have that (q₀, w) ⊢*_D (q, ε). By properties of ⊢* it follows that (q₀, wv) ⊢*_D (q, v) ⊢*_D (q_f, ε), so wv ∈ L(D) = L. Therefore, by definition of f, we have w ∈ f(L).
+⊆: Let w ∈ L(D'). By definition of L there is q ∈ F' such that (q₀, w) ⊢*_{D'} (q, ε). By definition of F' there exists v ∈ Σ* and q_f ∈ F such that (q, v) ⊢*_D (q_f, ε). Since D' has the same transitions as D, we have that (q₀, w) ⊢*_D (q, ε). By properties of ⊢* (independence of future input and transitivity) it follows that (q₀, wv) ⊢*_D (q, v) ⊢*_D (q_f, ε), so by definition of L, wv ∈ L(D) = L. Therefore, by definition of f, we have w ∈ f(L).
 
-⊇: Let w ∈ f(L). By definition of f, there is v ∈ Σ* such that wv ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F such that (q₀, wv) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q such that (q₀, wv) ⊢*_D (q, v) ⊢*_D (q_f, ε). Because (q, v) ⊢*_D (q_f, ε) with q_f ∈ F, by definition of F' it follows that q ∈ F'. Since D' has the same transitions as D, we have (q₀, w) ⊢*_{D'} (q, ε) with q ∈ F', and therefore w ∈ L(D').
+⊇: Let w ∈ f(L). By definition of f, there is v ∈ Σ* such that wv ∈ L. Since L = L(D), by definition of L there exists q_f ∈ F such that (q₀, wv) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q such that (q₀, wv) ⊢*_D (q, v) ⊢*_D (q_f, ε). Because (q, v) ⊢*_D (q_f, ε) with q_f ∈ F, by definition of F' it follows that q ∈ F'. By properties of ⊢* (independence of future input) we have (q₀, w) ⊢*_D (q, ε), and since D' has the same transitions as D, we obtain (q₀, w) ⊢*_{D'} (q, ε) with q ∈ F', so by definition of L we conclude w ∈ L(D').
 
 Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
       copyableLatex: String.raw`\text{Let } L \text{ be a regular language. Pick a DFA } D = (Q, \Sigma, \delta, q_0, F) \text{ that accepts } L.
@@ -577,9 +577,9 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
 
 \text{We verify that } \mathcal{L}(D') = f(L) \text{ by two set inclusions.}
 
-\subseteq:\; \text{Let } w \in \mathcal{L}(D'). \text{ By definition of } \mathcal{L} \text{ there is } q \in F' \text{ such that } (q_0, w) \vdash_{D'}^* (q, \varepsilon). \text{ By definition of } F' \text{ there exists } v \in \Sigma^* \text{ and } q_f \in F \text{ such that } (q, v) \vdash_D^* (q_f, \varepsilon). \text{ Since } D' \text{ has the same transitions as } D, \text{ we have } (q_0, w) \vdash_D^* (q, \varepsilon). \text{ By properties of } \vdash^* \text{ it follows that } (q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon), \text{ so } wv \in \mathcal{L}(D) = L. \text{ Therefore, by definition of } f, \text{ we have } w \in f(L).
+\subseteq:\; \text{Let } w \in \mathcal{L}(D'). \text{ By definition of } \mathcal{L} \text{ there is } q \in F' \text{ such that } (q_0, w) \vdash_{D'}^* (q, \varepsilon). \text{ By definition of } F' \text{ there exists } v \in \Sigma^* \text{ and } q_f \in F \text{ such that } (q, v) \vdash_D^* (q_f, \varepsilon). \text{ Since } D' \text{ has the same transitions as } D, \text{ we have } (q_0, w) \vdash_D^* (q, \varepsilon). \text{ By properties of } \vdash^* \text{ it follows that } (q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon), \text{ so by definition of } \mathcal{L}, \; wv \in \mathcal{L}(D) = L. \text{ Therefore, by definition of } f, \text{ we have } w \in f(L).
 
-\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f \text{ there is } v \in \Sigma^* \text{ such that } wv \in L. \text{ Since } L = \mathcal{L}(D), \text{ there exists } q_f \in F \text{ such that } (q_0, wv) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields some } q \in Q \text{ such that } (q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon). \text{ By definition of } F' \text{ we have } q \in F'. \text{ Since } D' \text{ has the same transitions as } D, \text{ we have } (q_0, w) \vdash_{D'}^* (q, \varepsilon) \text{ with } q \in F', \text{ so } w \in \mathcal{L}(D').`,
+\supseteq:\; \text{Let } w \in f(L). \text{ By definition of } f \text{ there is } v \in \Sigma^* \text{ such that } wv \in L. \text{ Since } L = \mathcal{L}(D), \text{ by definition of } \mathcal{L} \text{ there exists } q_f \in F \text{ such that } (q_0, wv) \vdash_D^* (q_f, \varepsilon). \text{ Expanding this computation yields some } q \in Q \text{ such that } (q_0, wv) \vdash_D^* (q, v) \vdash_D^* (q_f, \varepsilon). \text{ By definition of } F' \text{ we have } q \in F'. \text{ By properties of } \vdash^* \text{ we have } (q_0, w) \vdash_D^* (q, \varepsilon), \text{ and since } D' \text{ has the same transitions as } D, \; (q_0, w) \vdash_{D'}^* (q, \varepsilon) \text{ with } q \in F', \text{ so by definition of } \mathcal{L}, \; w \in \mathcal{L}(D').`,
     },
     {
       id: 'product-staged',
@@ -666,8 +666,8 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
           phase: 'switch',
           phaseLabel: '3. Switch N → D_A and D_B',
           machineContext: 'N->D',
-          citationTrigger: String.raw`Since $N$ inherits the transitions from $D_A$ and $D_B$`,
-          templateText: String.raw`**Since $N$ inherits the transitions from $D_A$ and $D_B$ in stage 1, and $N$ inherits the transitions from $D_A$ in stage 2**, we have $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$ and $(q_0, uv) \vdash_{D_B}^* (q, v)$. Since in stage 2 the component from $D_B$ never changes, it follows that $q = q_f$.`,
+          citationTrigger: String.raw`Since $N$ inherits the transitions from $D_A$ and $D_B$ ... By definition of $\delta$`,
+          templateText: String.raw`**Since $N$ inherits the transitions from $D_A$ and $D_B$ in stage 1, and $N$ inherits the transitions from $D_A$ in stage 2**, we have $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$ and $(q_0, uv) \vdash_{D_B}^* (q, v)$. Since **by definition of $\delta$** the component from $D_B$ never changes in stage 2, it follows that $q = q_f$.`,
           exampleText: String.raw`**Since $N$ inherits the transitions from $D_A$ and $D_B$ in stage 1, and $N$ inherits the transitions from $D_A$ in stage 2**, we have that $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$ and $(q_0, uv) \vdash_{D_B}^* (q, v)$. Since in stage 2 the component from $D_B$ never changes, it follows that $q = q_f$.`,
           whyHere: 'Projects the product run onto D_A (across both stages) and onto D_B (during stage 1, frozen in stage 2).',
         },
@@ -675,8 +675,8 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
           phase: 'glue',
           phaseLabel: '4. Glue in D_A & D_B and Conclude',
           machineContext: 'D',
-          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $f$`,
-          templateText: String.raw`**By properties of $\vdash^*$** we have that $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ is an accepting computation in $D_A$, and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$ is an accepting computation in $D_B$. So $uv \in A$ and $u \in B$, and therefore **by definition**, $w = uv \in \mathit{CommonPrefix}(A, B)$.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$ ... By definition of $f$`,
+          templateText: String.raw`**By properties of $\vdash^*$** (transitivity and independence of future input), $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ is an accepting computation in $D_A$, and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$ is an accepting computation in $D_B$. **By definition of $\mathcal{L}$**, $uv \in \mathcal{L}(D_A) = A$ and $u \in \mathcal{L}(D_B) = B$, and therefore **by definition of $\mathit{CommonPrefix}$**, $w = uv \in \mathit{CommonPrefix}(A, B)$.`,
           exampleText: String.raw`**By properties of $\vdash^*$** we have that $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ is an accepting computation in $D_A$, and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$ is an accepting computation in $D_B$. So, $uv \in A$ and $u \in B$, and therefore $w = uv \in \mathit{CommonPrefix}(A, B)$.`,
           whyHere: 'Uses transitivity on D_A and independence of future input on D_B to conclude uv ∈ A and u ∈ B.',
         },
@@ -686,8 +686,8 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
           phase: 'unpack',
           phaseLabel: '1. Unpack f(A, B), L(D_A), and L(D_B)',
           machineContext: 'D',
-          citationTrigger: String.raw`By definition of $f$ ... Since $D_A$ and $D_B$ recognize $A$ and $B$`,
-          templateText: String.raw`Let $w \in \mathit{CommonPrefix}(A, B)$. **By definition**, there exist $u, v \in \Sigma^*$ such that $w = uv$, $uv \in A$, and $u \in B$. **Since $D_A$ and $D_B$ recognize $A$ and $B$ respectively**, we have $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ for some $p_f \in F_A$ and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$ for some $q_f \in F_B$.`,
+          citationTrigger: String.raw`By definition of $f$ ... Since $A = \mathcal{L}(D_A)$ and $B = \mathcal{L}(D_B)$, by definition of $\mathcal{L}$`,
+          templateText: String.raw`Let $w \in \mathit{CommonPrefix}(A, B)$. **By definition of $\mathit{CommonPrefix}$**, there exist $u, v \in \Sigma^*$ such that $w = uv$, $uv \in A$, and $u \in B$. **Since $D_A$ and $D_B$ recognize $A$ and $B$ respectively, by definition of $\mathcal{L}$**, there exist $p_f \in F_A$ and $q_f \in F_B$ such that $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`Let $w \in \mathit{CommonPrefix}(A, B)$. Then there exist $u, v \in \Sigma^*$ such that $uv \in A$ and $u \in B$. **Since $D_A$ and $D_B$ recognize $A$ and $B$ respectively**, we have that $(p_0, uv) \vdash_{D_A}^* (p_f, \varepsilon)$ for some $p_f \in F_A$ and $(q_0, u) \vdash_{D_B}^* (q_f, \varepsilon)$ for some $q_f \in F_B$.`,
           whyHere: 'Unpacks membership in CommonPrefix(A, B) into accepting runs in D_A and D_B.',
         },
@@ -695,8 +695,8 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
           phase: 'split',
           phaseLabel: '2. Split Run in D_A',
           machineContext: 'D',
-          citationTrigger: String.raw`Expanding the computation in $D_A$`,
-          templateText: String.raw`**Expanding the computation in $D_A$** yields some $p \in P$ such that $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$.`,
+          citationTrigger: String.raw`Expanding the computation in $D_A$ ... By properties of $\vdash^*$`,
+          templateText: String.raw`**Expanding the computation in $D_A$** yields some $p \in P$ such that $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$, so **by properties of $\vdash^*$ (independence of future input)** we have $(p_0, u) \vdash_{D_A}^* (p, \varepsilon)$.`,
           exampleText: String.raw`**Expanding the computation in $D_A$** yields some $p \in P$ such that $(p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon)$.`,
           whyHere: 'Splits D_A\'s run at the end of prefix u so we know D_A\'s state p when D_B reaches q_f.',
         },
@@ -704,8 +704,8 @@ Thus, there is a DFA that accepts f(L), so f(L) is a regular language.`,
           phase: 'switch',
           phaseLabel: '3. Switch D_A, D_B → N & Conclude',
           machineContext: 'D->N',
-          citationTrigger: String.raw`Then by definition of $N$ (and $\delta$)`,
-          templateText: String.raw`**Then by definition of $N$**, the following is an accepting computation of $uv$ in $N$: $(\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q_f, 1 \rangle, v) \vdash_N (\langle p, q_f, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon)$, and therefore $w = uv \in \mathcal{L}(N)$.`,
+          citationTrigger: String.raw`Since $N$ inherits transitions ... By definition of $\delta$ ... By properties of $\vdash^*$ ... By definition of $\mathcal{L}$`,
+          templateText: String.raw`**Since $N$ inherits transitions from $D_A$ and $D_B$ in stage 1 and from $D_A$ in stage 2**, **by definition of $\delta$** (for the stage $1 \to 2$ $\varepsilon$-step), and **by properties of $\vdash^*$**, the following is an accepting computation of $uv$ in $N$: $(\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q_f, 1 \rangle, v) \vdash_N (\langle p, q_f, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon)$ with $\langle p_f, q_f, 2 \rangle \in F_A \times F_B \times \{2\}$, and therefore **by definition of $\mathcal{L}$**, $w = uv \in \mathcal{L}(N)$.`,
           exampleText: String.raw`**Then by definition of $N$**, the following is an accepting computation of $uv$ in $N$: $(\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q_f, 1 \rangle, v) \vdash_N (\langle p, q_f, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon)$ and therefore $w = uv \in \mathcal{L}(N)$.`,
           whyHere: 'Combines the parallel run on u, the ε-switch at ⟨p, q_f⟩, and D_A\'s solo run on v into an accepting run in N.',
         },
@@ -724,11 +724,11 @@ We show that L(N) = CommonPrefix(A, B) by two set inclusions.
 Since N inherits the transitions from D_A and D_B in stage 1, and N inherits the transitions from D_A in stage 2, we have that:
 • (p₀, uv) ⊢*_{D_A} (p, v) ⊢*_{D_A} (p_f, ε)
 • (q₀, uv) ⊢*_{D_B} (q, v)
-Since in stage 2 the component from D_B never changes, it follows that q = q_f. By properties of ⊢* we have that (p₀, uv) ⊢*_{D_A} (p_f, ε) is an accepting computation in D_A, and (q₀, u) ⊢*_{D_B} (q_f, ε) is an accepting computation in D_B. So, uv ∈ A and u ∈ B, and therefore w = uv ∈ CommonPrefix(A, B).
+Since by definition of δ the component from D_B never changes in stage 2, it follows that q = q_f. By properties of ⊢* (transitivity and independence of future input) we have that (p₀, uv) ⊢*_{D_A} (p_f, ε) is an accepting computation in D_A, and (q₀, u) ⊢*_{D_B} (q_f, ε) is an accepting computation in D_B. By definition of L, uv ∈ L(D_A) = A and u ∈ L(D_B) = B, and therefore by definition of CommonPrefix, w = uv ∈ CommonPrefix(A, B).
 
-⊇: Let w ∈ CommonPrefix(A, B). By definition, there exist u, v ∈ Σ* such that w = uv, uv ∈ A and u ∈ B. Since D_A and D_B recognize A and B respectively, we have that (p₀, uv) ⊢*_{D_A} (p_f, ε) for some p_f ∈ F_A and (q₀, u) ⊢*_{D_B} (q_f, ε) for some q_f ∈ F_B. Expanding the computation in D_A yields some p ∈ P such that (p₀, uv) ⊢*_{D_A} (p, v) ⊢*_{D_A} (p_f, ε). Then by definition of N, the following is an accepting computation of uv in N:
+⊇: Let w ∈ CommonPrefix(A, B). By definition of CommonPrefix, there exist u, v ∈ Σ* such that w = uv, uv ∈ A and u ∈ B. Since D_A and D_B recognize A and B respectively, by definition of L there exist p_f ∈ F_A and q_f ∈ F_B with (p₀, uv) ⊢*_{D_A} (p_f, ε) and (q₀, u) ⊢*_{D_B} (q_f, ε). Expanding the computation in D_A yields some p ∈ P such that (p₀, uv) ⊢*_{D_A} (p, v) ⊢*_{D_A} (p_f, ε), so by properties of ⊢* (independence of future input), (p₀, u) ⊢*_{D_A} (p, ε). Since N inherits transitions from D_A and D_B in stage 1 and from D_A in stage 2, by definition of δ (for the ε-transition), and by properties of ⊢*, the following is an accepting computation of uv in N:
   (⟨p₀, q₀, 1⟩, uv) ⊢*_N (⟨p, q_f, 1⟩, v) ⊢_N (⟨p, q_f, 2⟩, v) ⊢*_N (⟨p_f, q_f, 2⟩, ε)
-and therefore w = uv ∈ L(N).
+with ⟨p_f, q_f, 2⟩ ∈ F_A × F_B × {2}, and therefore by definition of L, w = uv ∈ L(N).
 
 Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is regular.`,
       copyableLatex: String.raw`\text{Suppose DFA } D_A = (P, \Sigma, \delta_A, p_0, F_A) \text{ recognizes } A \text{ and DFA } D_B = (Q, \Sigma, \delta_B, q_0, F_B) \text{ recognizes } B.
@@ -740,9 +740,9 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
   \delta(\langle p, q, 2 \rangle, \varepsilon) &= \emptyset && \text{for all } p \in P,\; q \in Q
 \end{aligned}
 
-\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ Then there exist } p_f \in F_A,\; q_f \in F_B \text{ such that } (\langle p_0, q_0, 1 \rangle, w) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon). \text{ By the structure of } N, \text{ there exist } u, v \in \Sigma^* \text{ with } w = uv \text{ and } p \in P,\; q \in Q \text{ such that } (\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q, 1 \rangle, v) \vdash_N (\langle p, q, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon). \text{ Since } N \text{ inherits transitions from } D_A, D_B \text{ in stage 1 and } D_A \text{ in stage 2, we have } (p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon) \text{ and } (q_0, uv) \vdash_{D_B}^* (q, v) \text{ with } q = q_f. \text{ By properties of } \vdash^*, \text{ we get } uv \in A \text{ and } u \in B, \text{ so } w = uv \in \mathit{CommonPrefix}(A, B).
+\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L}, \text{ there exist } p_f \in F_A,\; q_f \in F_B \text{ such that } (\langle p_0, q_0, 1 \rangle, w) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon). \text{ By the structure of } N, \text{ there exist } u, v \in \Sigma^* \text{ with } w = uv \text{ and } p \in P,\; q \in Q \text{ such that } (\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q, 1 \rangle, v) \vdash_N (\langle p, q, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon). \text{ Since } N \text{ inherits transitions from } D_A, D_B \text{ in stage 1 and } D_A \text{ in stage 2 (keeping } D_B \text{ fixed by definition of } \delta\text{), we have } (p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon) \text{ and } (q_0, uv) \vdash_{D_B}^* (q, v) \text{ with } q = q_f. \text{ By properties of } \vdash^* \text{ and definition of } \mathcal{L}, \text{ we get } uv \in A \text{ and } u \in B, \text{ so by definition of } \mathit{CommonPrefix}, \; w = uv \in \mathit{CommonPrefix}(A, B).
 
-\supseteq:\; \text{Let } w \in \mathit{CommonPrefix}(A, B). \text{ Pick } u, v \in \Sigma^* \text{ with } w = uv,\; uv \in A,\; u \in B. \text{ Then } (p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon) \text{ and } (q_0, u) \vdash_{D_B}^* (q_f, \varepsilon) \text{ for some } p \in P,\; p_f \in F_A,\; q_f \in F_B. \text{ By definition of } N, \text{ we have } (\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q_f, 1 \rangle, v) \vdash_N (\langle p, q_f, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon), \text{ so } w \in \mathcal{L}(N).`,
+\supseteq:\; \text{Let } w \in \mathit{CommonPrefix}(A, B). \text{ By definition of } \mathit{CommonPrefix}, \text{ pick } u, v \in \Sigma^* \text{ with } w = uv,\; uv \in A,\; u \in B. \text{ Since } A = \mathcal{L}(D_A) \text{ and } B = \mathcal{L}(D_B), \text{ by definition of } \mathcal{L} \text{ and expanding the computation in } D_A, \text{ we obtain } (p_0, uv) \vdash_{D_A}^* (p, v) \vdash_{D_A}^* (p_f, \varepsilon) \text{ and } (q_0, u) \vdash_{D_B}^* (q_f, \varepsilon) \text{ for some } p \in P,\; p_f \in F_A,\; q_f \in F_B. \text{ Since } N \text{ inherits transitions from } D_A, D_B \text{ in stage 1 and } D_A \text{ in stage 2, by definition of } \delta \text{ and properties of } \vdash^*, \text{ we have } (\langle p_0, q_0, 1 \rangle, uv) \vdash_N^* (\langle p, q_f, 1 \rangle, v) \vdash_N (\langle p, q_f, 2 \rangle, v) \vdash_N^* (\langle p_f, q_f, 2 \rangle, \varepsilon), \text{ so by definition of } \mathcal{L}, \; w \in \mathcal{L}(N).`,
     },
     {
       id: 'symbol-memory',
@@ -814,8 +814,8 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
           phase: 'split',
           phaseLabel: '2. Split Run in N by Structure',
           machineContext: 'N',
-          citationTrigger: String.raw`Observe that by the structure of $N$`,
-          templateText: String.raw`**Observe that** (1) $q_0$ is not accepting in $N$, (2) $f_b$ can only be reached by a $b$-transition from a state $q \in Q$ with $\delta(q, b) \in F$, and (3) from $f_b$ there are only $b$-transitions to $f_b$. Hence this NFA computation looks like $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$ for some $q \in Q, v \in \Sigma^*, n \geqslant 0$ with $w = vbb^n$.`,
+          citationTrigger: String.raw`By the structure of $N$ and definition of $\delta'$`,
+          templateText: String.raw`**By the structure of $N$ and definition of $\delta'$**, observe that (1) $q_0$ is not accepting in $N$, (2) $f_b$ can only be reached by a $b$-transition from a state $q \in Q$ with $\delta(q, b) \in F$, and (3) from $f_b$ there are only $b$-transitions to $f_b$. Hence this NFA computation looks like $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$ for some $q \in Q, v \in \Sigma^*, n \geqslant 0$ with $w = vbb^n$.`,
           exampleText: String.raw`**Observe that** (1) $q_0$ is not accepting in $N$, (2) $f_b$ can only be reached by a $b$-transition from a state $q$ such that $\delta(q, b) \in F$ and (3) from $f_b$ there are only $b$-transitions to $f_b$. Hence, this NFA computation looks like $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$ for some $q \in Q$, $v \in \Sigma^*$ and $n \geqslant 0$ with $w = vbb^n$.`,
           whyHere: 'Decomposes w into prefix v (in Q), the jump-triggering symbol b (into f_b), and the echo b^n (looping on f_b).',
         },
@@ -823,8 +823,8 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
           phase: 'switch',
           phaseLabel: '3. Switch N → D (Prefix & Trigger Step)',
           machineContext: 'N->D',
-          citationTrigger: String.raw`By definition of $\delta'$`,
-          templateText: String.raw`From $(q_0, vbb^n) \vdash_N^* (q, bb^n)$ it follows **by definition of $\delta'$** that $(q_0, v) \vdash_D^* (q, \varepsilon)$. From $(q, bb^n) \vdash_N (f_b, b^n)$ it follows **by definition of $\delta'$** that $\delta(q, b) \in F$, so there is $q_f \in F$ such that $(q, b) \vdash_D (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`Since $N$ inherits transitions from $D$ ... By definition of $\delta'$ and $\vdash_D$`,
+          templateText: String.raw`From $(q_0, vbb^n) \vdash_N^* (q, bb^n)$, **since $N$ inherits $D$'s transitions on $Q$** and **by properties of $\vdash^*$ (independence of future input)**, it follows that $(q_0, v) \vdash_D^* (q, \varepsilon)$. From $(q, bb^n) \vdash_N (f_b, b^n)$, **by definition of $\delta'$** we have $\delta(q, b) \in F$, so there is $q_f \in F$ such that **by definition of $\vdash_D$**, $(q, b) \vdash_D (q_f, \varepsilon)$.`,
           exampleText: String.raw`From $(q_0, vbb^n) \vdash_N^* (q, bb^n)$ it follows **by definition of $\delta'$** that $(q_0, v) \vdash_D^* (q, \varepsilon)$. From $(q, bb^n) \vdash_N (f_b, b^n)$ it follows **by definition of $\delta'$** that $\delta(q, b) \in F$. Hence there is $q_f \in F$ such that $(q, b) \vdash_D (q_f, \varepsilon)$.`,
           whyHere: 'Translates the Q-run on v and the jump step on b back into D-transitions.',
         },
@@ -832,8 +832,8 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
           phase: 'glue',
           phaseLabel: '4. Glue in D & Conclude',
           machineContext: 'D',
-          citationTrigger: String.raw`Putting these together ... By definition of $\mathit{Echo}$`,
-          templateText: String.raw`**Putting these together** we have $(q_0, vb) \vdash_D^* (q_f, \varepsilon)$, hence $vb \in \mathcal{L}(D) = L$. Therefore, **by definition of $\mathit{Echo}$**, $w = vbb^n \in \mathit{Echo}(L)$ as needed.`,
+          citationTrigger: String.raw`By properties of $\vdash^*$ ... By definition of $\mathcal{L}$ ... By definition of $\mathit{Echo}$`,
+          templateText: String.raw`**Putting these together by properties of $\vdash^*$** (independence of future input and transitivity), we have $(q_0, vb) \vdash_D^* (q, b) \vdash_D (q_f, \varepsilon)$, hence **by definition of $\mathcal{L}$**, $vb \in \mathcal{L}(D) = L$. Therefore, **by definition of $\mathit{Echo}$**, $w = vbb^n \in \mathit{Echo}(L)$ as needed.`,
           exampleText: String.raw`**Putting these together** we have that $(q_0, vb) \vdash_D^* (q_f, \varepsilon)$, hence $vb \in \mathcal{L}(D) = L$. So, $w = vbb^n \in \mathit{Echo}(L)$ as needed.`,
           whyHere: 'Glues v and b in D to show vb ∈ L, proving vbb^n ∈ Echo(L).',
         },
@@ -843,8 +843,8 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
           phase: 'unpack',
           phaseLabel: '1. Unpack Echo(L) & L(D)',
           machineContext: 'D',
-          citationTrigger: String.raw`By definition of $\mathit{Echo}$ ... Since $vb \in L = \mathcal{L}(D)$`,
-          templateText: String.raw`Let $w \in \mathit{Echo}(L)$. **By definition of $\mathit{Echo}$**, there are $v \in \Sigma^*, b \in \Sigma$, and $n \geqslant 0$ such that $w = vbb^n$ and $vb \in L$. **Since $vb \in L = \mathcal{L}(D)$**, there is $q_f \in F$ with $(q_0, vb) \vdash_D^* (q_f, \varepsilon)$.`,
+          citationTrigger: String.raw`By definition of $\mathit{Echo}$ ... Since $L = \mathcal{L}(D)$, by definition of $\mathcal{L}$`,
+          templateText: String.raw`Let $w \in \mathit{Echo}(L)$. **By definition of $\mathit{Echo}$**, there are $v \in \Sigma^*, b \in \Sigma$, and $n \geqslant 0$ such that $w = vbb^n$ and $vb \in L$. **Since $vb \in L = \mathcal{L}(D)$, by definition of $\mathcal{L}$**, there is $q_f \in F$ with $(q_0, vb) \vdash_D^* (q_f, \varepsilon)$.`,
           exampleText: String.raw`Let $w \in \mathit{Echo}(L)$. Then there are $v \in \Sigma^*, b \in \Sigma$ and $n \geqslant 0$ such that $w = vbb^n$ and $vb \in L$. **Since $vb \in L = \mathcal{L}(D)$**, there is $q_f \in F$ with $(q_0, vb) \vdash_D^* (q_f, \varepsilon)$.`,
           whyHere: 'Unpacks w = vbb^n with vb ∈ L and obtains D\'s accepting run on vb.',
         },
@@ -861,8 +861,8 @@ Since NFA N recognizes CommonPrefix(A, B), it follows that CommonPrefix(A, B) is
           phase: 'switch',
           phaseLabel: '3. Switch D → N & Add b-Loop',
           machineContext: 'D->N',
-          citationTrigger: String.raw`By construction of $N$ / By definition of $\delta'$`,
-          templateText: String.raw`**Then by construction of $N$**, since $\delta(q, b) = q_f \in F$, we have $(q_0, vb) \vdash_N^* (q, b) \vdash_N (f_b, \varepsilon)$. **By definition of $\delta'$** there is a $b$-loop on $f_b$, so $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$, hence $w = vbb^n \in \mathcal{L}(N)$ as required.`,
+          citationTrigger: String.raw`By definition of $\vdash_D$ and $\delta'$ ... Since $N$ inherits transitions ... By properties of $\vdash^*$ ... By definition of $\mathcal{L}$`,
+          templateText: String.raw`**By definition of $\vdash_D$**, $\delta(q, b) = q_f \in F$, so **by definition of $\delta'$**, $f_b \in \delta'(q, b)$ and $f_b \in \delta'(f_b, b)$ (giving the $b$-loop $(f_b, b^n) \vdash_N^* (f_b, \varepsilon)$). Moreover, **by properties of $\vdash_D^*$ (independence of future input)** and **since $N$ inherits $D$'s transitions on $Q$**, we have $(q_0, v) \vdash_N^* (q, \varepsilon)$. **By properties of $\vdash_N^*$** (independence of future input and transitivity), $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$ with $f_b$ accepting, hence **by definition of $\mathcal{L}$**, $w = vbb^n \in \mathcal{L}(N)$ as required.`,
           exampleText: String.raw`**Then by construction of $N$**, since $q_f \in F$, we have that $(q_0, vb) \vdash_N^* (q, b) \vdash_N (f_b, \varepsilon)$. **By definition of $\delta'$** there is a $b$-loop on $f_b$, so $(q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon)$, hence $w = vbb^n \in \mathcal{L}(N)$ as required.`,
           whyHere: 'Lifts the run on v, takes the jump to f_b on b, and loops n times on b^n.',
         },
@@ -877,9 +877,9 @@ Define the NFA N = (Q ∪ {f_a | a ∈ Σ}, Σ, δ', q₀, {f_a | a ∈ Σ}) whe
 
 We show that L(N) = Echo(L) by two set inclusions.
 
-⊆: Let w ∈ L(N). By definition of L, there is an accepting computation (q₀, w) ⊢*_N (f_b, ε) with b ∈ Σ. Observe that (1) q₀ is not accepting in N, (2) f_b can only be reached by a b-transition from a state q ∈ Q such that δ(q, b) ∈ F, and (3) from f_b there are only b-transitions to f_b. Hence, this NFA computation looks like (q₀, vbb^n) ⊢*_N (q, bb^n) ⊢_N (f_b, b^n) ⊢*_N (f_b, ε) for some q ∈ Q, v ∈ Σ* and n ≥ 0 with w = vbb^n. From (q₀, vbb^n) ⊢*_N (q, bb^n) it follows by definition of δ' that (q₀, v) ⊢*_D (q, ε). From (q, bb^n) ⊢_N (f_b, b^n) it follows by definition of δ' that δ(q, b) ∈ F. Hence there is q_f ∈ F such that (q, b) ⊢_D (q_f, ε). Putting these together we have that (q₀, vb) ⊢*_D (q_f, ε), hence vb ∈ L(D) = L. So, by definition of Echo, w = vbb^n ∈ Echo(L) as needed.
+⊆: Let w ∈ L(N). By definition of L, there is an accepting computation (q₀, w) ⊢*_N (f_b, ε) with b ∈ Σ. By the structure of N and definition of δ', observe that (1) q₀ is not accepting in N, (2) f_b can only be reached by a b-transition from a state q ∈ Q such that δ(q, b) ∈ F, and (3) from f_b there are only b-transitions to f_b. Hence, this NFA computation looks like (q₀, vbb^n) ⊢*_N (q, bb^n) ⊢_N (f_b, b^n) ⊢*_N (f_b, ε) for some q ∈ Q, v ∈ Σ* and n ≥ 0 with w = vbb^n. Since N inherits D's transitions on Q and by properties of ⊢* (independence of future input), from (q₀, vbb^n) ⊢*_N (q, bb^n) it follows that (q₀, v) ⊢*_D (q, ε). From (q, bb^n) ⊢_N (f_b, b^n) it follows by definition of δ' that δ(q, b) ∈ F, so there is q_f ∈ F such that by definition of ⊢_D, (q, b) ⊢_D (q_f, ε). Putting these together by properties of ⊢* (independence of future input and transitivity), we have (q₀, vb) ⊢*_D (q, b) ⊢_D (q_f, ε), hence by definition of L, vb ∈ L(D) = L. Therefore, by definition of Echo, w = vbb^n ∈ Echo(L) as needed.
 
-⊇: Let w ∈ Echo(L). By definition of Echo, there are v ∈ Σ*, b ∈ Σ and n ≥ 0 such that w = vbb^n and vb ∈ L. Since vb ∈ L = L(D), there is q_f ∈ F with (q₀, vb) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q such that (q₀, vb) ⊢*_D (q, b) ⊢_D (q_f, ε). Then by construction of N, since q_f ∈ F, we have that (q₀, vb) ⊢*_N (q, b) ⊢_N (f_b, ε). By definition of δ' there is a b-loop on f_b, so (q₀, vbb^n) ⊢*_N (q, bb^n) ⊢_N (f_b, b^n) ⊢*_N (f_b, ε), hence w = vbb^n ∈ L(N) as required.
+⊇: Let w ∈ Echo(L). By definition of Echo, there are v ∈ Σ*, b ∈ Σ and n ≥ 0 such that w = vbb^n and vb ∈ L. Since vb ∈ L = L(D), by definition of L there is q_f ∈ F with (q₀, vb) ⊢*_D (q_f, ε). Expanding this computation yields some q ∈ Q such that (q₀, vb) ⊢*_D (q, b) ⊢_D (q_f, ε). By definition of ⊢_D, δ(q, b) = q_f ∈ F, so by definition of δ' we have f_b ∈ δ'(q, b) and a b-loop f_b ∈ δ'(f_b, b) giving (f_b, b^n) ⊢*_N (f_b, ε). Moreover, by properties of ⊢* (independence of future input) and since N inherits D's transitions on Q, we have (q₀, v) ⊢*_N (q, ε). Chaining these by properties of ⊢* (independence of future input and transitivity) yields (q₀, vbb^n) ⊢*_N (q, bb^n) ⊢_N (f_b, b^n) ⊢*_N (f_b, ε), hence by definition of L, w = vbb^n ∈ L(N) as required.
 
 Thus, NFA N accepts Echo(L). Therefore Echo(L) is a regular language.`,
       copyableLatex: String.raw`\text{Let } L \subseteq \Sigma^* \text{ be a regular language and consider a DFA } D = (Q, \Sigma, \delta, q_0, F) \text{ that accepts } L.
@@ -891,9 +891,9 @@ Thus, NFA N accepts Echo(L). Therefore Echo(L) is a regular language.`,
   \delta'(s, \varepsilon) &= \emptyset && \text{for all } s \in Q \cup \{f_a \mid a \in \Sigma\}
 \end{aligned}
 
-\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ Then there is an accepting computation } (q_0, w) \vdash_N^* (f_b, \varepsilon) \text{ with } b \in \Sigma. \text{ By the structure of } N, \text{ this computation has the form } (q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon) \text{ for some } q \in Q,\; v \in \Sigma^*,\; n \geqslant 0 \text{ with } w = vbb^n. \text{ By definition of } \delta', \text{ we have } (q_0, v) \vdash_D^* (q, \varepsilon) \text{ and } \delta(q, b) \in F, \text{ so } (q, b) \vdash_D (q_f, \varepsilon) \text{ for some } q_f \in F. \text{ Putting these together gives } (q_0, vb) \vdash_D^* (q_f, \varepsilon), \text{ so } vb \in \mathcal{L}(D) = L \text{ and } w = vbb^n \in \mathit{Echo}(L).
+\subseteq:\; \text{Let } w \in \mathcal{L}(N). \text{ By definition of } \mathcal{L}, \text{ there is an accepting computation } (q_0, w) \vdash_N^* (f_b, \varepsilon) \text{ with } b \in \Sigma. \text{ By the structure of } N \text{ and definition of } \delta', \text{ this computation has the form } (q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon) \text{ for some } q \in Q,\; v \in \Sigma^*,\; n \geqslant 0 \text{ with } w = vbb^n. \text{ Since } N \text{ inherits } D\text{'s transitions on } Q \text{ and by properties of } \vdash^*, \text{ we have } (q_0, v) \vdash_D^* (q, \varepsilon); \text{ by definition of } \delta', \; \delta(q, b) \in F, \text{ so by definition of } \vdash_D, \; (q, b) \vdash_D (q_f, \varepsilon) \text{ for some } q_f \in F. \text{ Putting these together by properties of } \vdash^* \text{ gives } (q_0, vb) \vdash_D^* (q_f, \varepsilon), \text{ so by definition of } \mathcal{L}, \; vb \in \mathcal{L}(D) = L \text{ and by definition of } \mathit{Echo}, \; w = vbb^n \in \mathit{Echo}(L).
 
-\supseteq:\; \text{Let } w \in \mathit{Echo}(L). \text{ Then } w = vbb^n \text{ for some } v \in \Sigma^*,\; b \in \Sigma,\; n \geqslant 0 \text{ with } vb \in L = \mathcal{L}(D). \text{ Expanding } (q_0, vb) \vdash_D^* (q_f, \varepsilon) \text{ yields } q \in Q \text{ with } (q_0, vb) \vdash_D^* (q, b) \vdash_D (q_f, \varepsilon). \text{ By definition of } \delta', \text{ we obtain } (q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon), \text{ so } w \in \mathcal{L}(N).`,
+\supseteq:\; \text{Let } w \in \mathit{Echo}(L). \text{ By definition of } \mathit{Echo}, \; w = vbb^n \text{ for some } v \in \Sigma^*,\; b \in \Sigma,\; n \geqslant 0 \text{ with } vb \in L. \text{ Since } L = \mathcal{L}(D), \text{ by definition of } \mathcal{L} \text{ and expanding } (q_0, vb) \vdash_D^* (q_f, \varepsilon) \text{ we obtain } q \in Q \text{ with } (q_0, vb) \vdash_D^* (q, b) \vdash_D (q_f, \varepsilon). \text{ By definition of } \vdash_D \text{ and } \delta', \text{ since } N \text{ inherits } D\text{'s transitions on } Q, \text{ and by properties of } \vdash^*, \text{ we obtain } (q_0, vbb^n) \vdash_N^* (q, bb^n) \vdash_N (f_b, b^n) \vdash_N^* (f_b, \varepsilon), \text{ so by definition of } \mathcal{L}, \; w \in \mathcal{L}(N).`,
     },
   ],
 };

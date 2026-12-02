@@ -38,7 +38,7 @@ export const EXAM_GUIDE: ExamGuideData = {
       stepNumber: 4,
       title: 'Prove L(N) ⊆ f(L) in Natural Language',
       summary: String.raw`Declare an arbitrary $w \in \mathcal{L}(N)$. Unpack the accepting computation $(q_0', w) \vdash_N^* (q_f', \varepsilon)$, decompose it into stages using the **exact structure of $\delta'$**, map each subcomputation back to $\vdash_D^*$, and combine them to prove $w \in f(L)$.`,
-      exampleLatex: String.raw`\text{Let } w \in \mathcal{L}(N).\text{ Then } (\langle q_0, 1 \rangle, w) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon) \text{ for some } q_f \in F.\text{ By the structure of } N,\; \exists u, v \in \Sigma^*,\; q, q' \in Q : w = uv \land (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon).`,
+      exampleLatex: String.raw`\text{Let } w \in \mathcal{L}(N).\text{ By definition of } \mathcal{L},\; (\langle q_0, 1 \rangle, w) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon) \text{ for some } q_f \in F.\text{ By the structure of } N,\; \exists u, v \in \Sigma^*,\; q, q' \in Q : w = uv \land (\langle q_0, 1 \rangle, uv) \vdash_N^* (\langle q, 1 \rangle, v) \vdash_N (\langle q', 2 \rangle, v) \vdash_N^* (\langle q_f, 2 \rangle, \varepsilon).`,
       tips: [
         'Only make small steps that your constructed δ\' literally permits—never skip why a stage jump must happen!',
         'If your ⊆ proof gets stuck, your NFA probably accepts a word it shouldn\'t—stop and fix your construction rather than bluffing.',
