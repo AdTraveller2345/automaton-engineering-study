@@ -1,6 +1,19 @@
 import katex from 'katex';
-import { EXAM_GUIDE, EXERCISES, PROOF_BOILERPLATE } from '../src/data/index.ts';
-import type { Exercise, FormalConstruction, Proof2026 } from '../src/data/types.ts';
+import {
+  EXAM_GUIDE,
+  EXERCISES,
+  MIDTERM1_EXERCISES,
+  MIDTERM2_EXERCISES,
+  PROOF_BOILERPLATE,
+  PUMPING_BOILERPLATE,
+  PUMPING_GUIDE,
+} from '../src/data/index.ts';
+import type {
+  Exercise,
+  FormalConstruction,
+  Proof2026,
+  PumpingSolution,
+} from '../src/data/types.ts';
 
 declare const process: { exit(code?: number): never };
 
@@ -183,41 +196,118 @@ function validateProof(p: Proof2026, prefix: string) {
   }
 }
 
+function validatePumpingSolution(ps: PumpingSolution, prefix: string) {
+  validateNonEmpty(ps.setupText, `${prefix}.setupText`);
+  checkProseMath(ps.setupText, `${prefix}.setupText`);
+  validateNonEmpty(ps.conclusion, `${prefix}.conclusion`);
+  checkProseMath(ps.conclusion, `${prefix}.conclusion`);
+
+  if (ps.chosenWord) {
+    checkKatexRaw(ps.chosenWord, `${prefix}.chosenWord`);
+  }
+  if (ps.wordJustification) {
+    checkProseMath(ps.wordJustification, `${prefix}.wordJustification`);
+  }
+
+  ps.cases?.forEach((c, cIdx) => {
+    const cCtx = `${prefix}.cases[${cIdx}]`;
+    validateNonEmpty(c.label, `${cCtx}.label`);
+    validateNonEmpty(c.pumpedIndex, `${cCtx}.pumpedIndex`);
+    validateNonEmpty(c.argument, `${cCtx}.argument`);
+    checkProseMath(c.label, `${cCtx}.label`);
+    checkKatexRaw(c.pumpedIndex, `${cCtx}.pumpedIndex`);
+    checkProseMath(c.argument, `${cCtx}.argument`);
+  });
+
+  ps.subParts?.forEach((part, pIdx) => {
+    const pCtx = `${prefix}.subParts[${pIdx}]`;
+    validateNonEmpty(part.partLabel, `${pCtx}.partLabel`);
+    validateNonEmpty(part.definition, `${pCtx}.definition`);
+    checkKatexRaw(part.definition, `${pCtx}.definition`);
+    if (part.chosenWord) {
+      checkKatexRaw(part.chosenWord, `${pCtx}.chosenWord`);
+    }
+    checkProseMath(part.solutionText, `${pCtx}.solutionText`);
+    part.cases?.forEach((c, cIdx) => {
+      const cCtx = `${pCtx}.cases[${cIdx}]`;
+      validateNonEmpty(c.label, `${cCtx}.label`);
+      validateNonEmpty(c.pumpedIndex, `${cCtx}.pumpedIndex`);
+      validateNonEmpty(c.argument, `${cCtx}.argument`);
+      checkProseMath(c.label, `${cCtx}.label`);
+      checkKatexRaw(c.pumpedIndex, `${cCtx}.pumpedIndex`);
+      checkProseMath(c.argument, `${cCtx}.argument`);
+    });
+    checkProseMath(part.conclusion, `${pCtx}.conclusion`);
+  });
+}
+
 function validateExercise(ex: Exercise, idx: number) {
   const prefix = `Exercise[${idx}] (${ex.id})`;
+  const isPumping = (ex.midterm ?? 'midterm1') === 'midterm2';
 
   validateNonEmpty(ex.id, `${prefix}.id`);
   validateNonEmpty(ex.title, `${prefix}.title`);
   validateNonEmpty(ex.statementProse, `${prefix}.statementProse`);
   validateNonEmpty(ex.formalDefinition, `${prefix}.formalDefinition`);
-  validateNonEmpty(ex.workedExample.input, `${prefix}.workedExample.input`);
-  validateNonEmpty(ex.workedExample.output, `${prefix}.workedExample.output`);
-  validateNonEmpty(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
-  validateNonEmpty(ex.hint, `${prefix}.hint`);
-  validateNonEmpty(ex.intuition, `${prefix}.intuition`);
 
-  if (ex.flavors.length === 0) {
-    addError(`${prefix}.flavors`, 'Expected at least one construction flavor');
-  }
   if (ex.sources.length === 0) {
     addError(`${prefix}.sources`, 'Expected at least one source citation');
   }
 
-  // Raw LaTeX fields
   checkKatexRaw(ex.formalDefinition, `${prefix}.formalDefinition`);
-  checkNoLegacyNotation(ex.formalDefinition, `${prefix}.formalDefinition`);
-  checkKatexRaw(ex.workedExample.input, `${prefix}.workedExample.input`);
-  checkKatexRaw(ex.workedExample.output, `${prefix}.workedExample.output`);
   ex.aliases?.forEach((alias, aIdx) => {
     if (/[\\^_{}]/.test(alias)) {
       checkKatexRaw(alias, `${prefix}.aliases[${aIdx}]`);
     }
   });
 
-  // Prose fields with inline/display math
   checkProseMath(ex.disambiguationNote, `${prefix}.disambiguationNote`);
   checkProseMath(ex.statementProse, `${prefix}.statementProse`);
-  checkProseMath(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
+  checkProseMath(ex.promptHint, `${prefix}.promptHint`);
+
+  if (ex.workedExample) {
+    validateNonEmpty(ex.workedExample.input, `${prefix}.workedExample.input`);
+    validateNonEmpty(ex.workedExample.output, `${prefix}.workedExample.output`);
+    validateNonEmpty(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
+    checkKatexRaw(ex.workedExample.input, `${prefix}.workedExample.input`);
+    checkKatexRaw(ex.workedExample.output, `${prefix}.workedExample.output`);
+    checkProseMath(ex.workedExample.explanation, `${prefix}.workedExample.explanation`);
+  }
+
+  if (isPumping) {
+    if (ex.hasSolution === false) {
+      if (ex.pumpingSolution) {
+        addError(`${prefix}.pumpingSolution`, 'Unsolved exercise (hasSolution: false) must leave pumpingSolution empty');
+      }
+      if (ex.provenance !== 'missing-solution') {
+        addError(`${prefix}.provenance`, 'Unsolved exercise must have provenance "missing-solution"');
+      }
+    } else {
+      if (!ex.pumpingSolution) {
+        addError(`${prefix}.pumpingSolution`, 'Solved Midterm 2 exercise must define pumpingSolution');
+      } else {
+        validatePumpingSolution(ex.pumpingSolution, `${prefix}.pumpingSolution`);
+      }
+      ex.alternativePumpingSolutions?.forEach((alt, altIdx) => {
+        const altPrefix = `${prefix}.alternativePumpingSolutions[${altIdx}]`;
+        validateNonEmpty(alt.title, `${altPrefix}.title`);
+        validatePumpingSolution(alt.solution, `${altPrefix}.solution`);
+      });
+    }
+    return;
+  }
+
+  if (!ex.workedExample) {
+    addError(`${prefix}.workedExample`, 'Midterm 1 exercise requires workedExample');
+  }
+  validateNonEmpty(ex.hint, `${prefix}.hint`);
+  validateNonEmpty(ex.intuition, `${prefix}.intuition`);
+
+  if (ex.flavors.length === 0) {
+    addError(`${prefix}.flavors`, 'Expected at least one construction flavor');
+  }
+
+  checkNoLegacyNotation(ex.formalDefinition, `${prefix}.formalDefinition`);
   checkProseMath(ex.hint, `${prefix}.hint`);
   checkProseMath(ex.intuition, `${prefix}.intuition`);
 
@@ -225,8 +315,12 @@ function validateExercise(ex: Exercise, idx: number) {
   checkNoLegacyNotation(ex.hint, `${prefix}.hint`);
   checkNoLegacyNotation(ex.intuition, `${prefix}.intuition`);
 
-  validateConstruction(ex.construction, `${prefix}.construction`);
-  validateProof(ex.proof, `${prefix}.proof`);
+  if (!ex.construction || !ex.proof) {
+    addError(`${prefix}`, 'Midterm 1 exercise requires construction and proof');
+  } else {
+    validateConstruction(ex.construction, `${prefix}.construction`);
+    validateProof(ex.proof, `${prefix}.proof`);
+  }
 
   // Alternative solutions
   ex.alternativeSolutions?.forEach((alt, altIdx) => {
@@ -271,10 +365,15 @@ function validateExercise(ex: Exercise, idx: number) {
 }
 
 function main() {
-  console.log(`Verifying ${EXERCISES.length} exercises and Exam Guide...`);
+  console.log(
+    `Verifying ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2) and Guides...`
+  );
 
-  if (EXERCISES.length !== 60) {
-    addError('EXERCISES', `Expected exactly 60 exercises, got ${EXERCISES.length}`);
+  if (MIDTERM1_EXERCISES.length !== 60) {
+    addError('MIDTERM1_EXERCISES', `Expected exactly 60 Midterm 1 exercises, got ${MIDTERM1_EXERCISES.length}`);
+  }
+  if (MIDTERM2_EXERCISES.length !== 38) {
+    addError('MIDTERM2_EXERCISES', `Expected exactly 38 Midterm 2 exercises, got ${MIDTERM2_EXERCISES.length}`);
   }
 
   const seenIds = new Set<string>();
@@ -406,6 +505,39 @@ function main() {
     });
   });
 
+  // Validate PUMPING_BOILERPLATE and PUMPING_GUIDE
+  checkKatexRaw(PUMPING_BOILERPLATE.lemmaStatement, 'PUMPING_BOILERPLATE.lemmaStatement');
+  checkKatexRaw(PUMPING_BOILERPLATE.contrapositionStatement, 'PUMPING_BOILERPLATE.contrapositionStatement');
+  if (!seenIds.has(PUMPING_BOILERPLATE.workedExampleId)) {
+    addError('PUMPING_BOILERPLATE.workedExampleId', `Unknown ID "${PUMPING_BOILERPLATE.workedExampleId}"`);
+  }
+  PUMPING_BOILERPLATE.boilerplateLines.forEach((line, i) => {
+    checkProseMath(line, `PUMPING_BOILERPLATE.boilerplateLines[${i}]`);
+  });
+  PUMPING_BOILERPLATE.wordChoiceTips.forEach((tip, i) => {
+    if (tip.badExample) checkKatexRaw(tip.badExample, `PUMPING_BOILERPLATE.wordChoiceTips[${i}].badExample`);
+    if (tip.goodExample) checkKatexRaw(tip.goodExample, `PUMPING_BOILERPLATE.wordChoiceTips[${i}].goodExample`);
+    checkProseMath(tip.explanation, `PUMPING_BOILERPLATE.wordChoiceTips[${i}].explanation`);
+  });
+  PUMPING_BOILERPLATE.caseDistinctionRules.forEach((rule, i) => {
+    checkProseMath(rule, `PUMPING_BOILERPLATE.caseDistinctionRules[${i}]`);
+  });
+
+  checkKatexRaw(PUMPING_GUIDE.regularLemmaStatement, 'PUMPING_GUIDE.regularLemmaStatement');
+  checkProseMath(PUMPING_GUIDE.parseTreeSketchSummary, 'PUMPING_GUIDE.parseTreeSketchSummary');
+  PUMPING_GUIDE.cflClosureFacts.forEach((f, i) => {
+    checkProseMath(f.operation, `PUMPING_GUIDE.cflClosureFacts[${i}].operation`);
+    checkProseMath(f.witnessOrReason, `PUMPING_GUIDE.cflClosureFacts[${i}].witnessOrReason`);
+  });
+  PUMPING_GUIDE.markingGuidelines.forEach((m, i) => {
+    checkProseMath(m.detail, `PUMPING_GUIDE.markingGuidelines[${i}].detail`);
+  });
+  PUMPING_GUIDE.commonMistakes.forEach((m, i) => {
+    checkKatexRaw(m.badExample, `PUMPING_GUIDE.commonMistakes[${i}].badExample`);
+    checkKatexRaw(m.goodExample, `PUMPING_GUIDE.commonMistakes[${i}].goodExample`);
+    checkProseMath(m.explanation, `PUMPING_GUIDE.commonMistakes[${i}].explanation`);
+  });
+
   if (errors.length > 0) {
     console.error(`\nVerification FAILED with ${errors.length} error(s):\n`);
     for (const err of errors) {
@@ -417,7 +549,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log('All 60 exercises, KaTeX expressions, references, and 2026 notation checks PASSED.');
+  console.log(`All ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2), KaTeX expressions, references, and notation checks PASSED.`);
 }
 
 main();

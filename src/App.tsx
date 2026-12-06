@@ -13,7 +13,15 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { EXAM_GUIDE, EXERCISES, PROOF_BOILERPLATE } from './data';
+import {
+  EXAM_GUIDE,
+  EXERCISES,
+  MIDTERM1_EXERCISES,
+  MIDTERM2_EXERCISES,
+  PROOF_BOILERPLATE,
+  PUMPING_BOILERPLATE,
+  PUMPING_GUIDE,
+} from './data';
 import { useStudyProgress } from './hooks/useStudyProgress';
 import {
   DEFAULT_FILTERS,
@@ -47,6 +55,7 @@ export function App() {
   } = useStudyProgress();
 
   const [activeView, setActiveView] = useState<ActiveView>('exercises');
+  const [guideTopic, setGuideTopic] = useState<'midterm1' | 'midterm2'>('midterm2');
   const [filters, setFilters] = useState<ExerciseFilterState>(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState<string>(() => EXERCISES[0]?.id ?? '');
   const [compareMode, setCompareMode] = useState(false);
@@ -117,11 +126,42 @@ export function App() {
     }
   }, [filteredExercises, getMastery, selectedExercise?.id, selectExercise]);
 
+  const handleChangeFilters = useCallback(
+    (next: ExerciseFilterState) => {
+      setFilters(next);
+      if (next.midterm === 'midterm1' || next.midterm === 'midterm2') {
+        setGuideTopic(next.midterm);
+      }
+      const nextFiltered = filterExercises(EXERCISES, next, getMastery, isBookmarked);
+      if (nextFiltered.length > 0 && !nextFiltered.some((ex) => ex.id === selectedId)) {
+        setSelectedId(nextFiltered[0]!.id);
+      }
+    },
+    [getMastery, isBookmarked, selectedId]
+  );
+
+  const handleHeaderMidtermSwitch = useCallback(
+    (midterm: 'all' | 'midterm1' | 'midterm2') => {
+      handleChangeFilters({
+        ...filters,
+        midterm,
+        category: 'all',
+        flavor: 'all',
+        pumpingTechnique: 'all',
+      });
+    },
+    [filters, handleChangeFilters]
+  );
+
   const handleNavigateFromGuide = useCallback(
     (exerciseId: string) => {
       const existsInFiltered = filteredExercises.some((ex) => ex.id === exerciseId);
       if (!existsInFiltered) {
-        setFilters(DEFAULT_FILTERS);
+        const target = EXERCISES.find((ex) => ex.id === exerciseId);
+        setFilters({
+          ...DEFAULT_FILTERS,
+          midterm: target?.midterm ?? 'all',
+        });
       }
       setActiveView('exercises');
       selectExercise(exerciseId);
@@ -234,9 +274,36 @@ export function App() {
             <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--accent)] text-white shrink-0">
               2IRR90
             </span>
-            <span className="font-semibold text-sm sm:text-base tracking-tight truncate">
-              Automaton Engineering
+            <span className="font-semibold text-sm sm:text-base tracking-tight truncate hidden md:inline">
+              Automata Study
             </span>
+          </div>
+
+          {/* Midterm Topic Switcher */}
+          <div className="hidden xl:flex items-center gap-0.5 ml-1 p-0.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11px]">
+            {(
+              [
+                { value: 'all', label: `All (${EXERCISES.length})` },
+                { value: 'midterm1', label: `M1: Automata (${MIDTERM1_EXERCISES.length})` },
+                { value: 'midterm2', label: `M2: Pumping (${MIDTERM2_EXERCISES.length})` },
+              ] as const
+            ).map((opt) => {
+              const active = filters.midterm === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => handleHeaderMidtermSwitch(opt.value)}
+                  className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Primary View Navigation */}
@@ -435,6 +502,9 @@ export function App() {
         <main className="flex-1 overflow-y-auto">
           <ProofBoilerplateView
             data={PROOF_BOILERPLATE}
+            pumpingData={PUMPING_BOILERPLATE}
+            topic={guideTopic}
+            onChangeTopic={setGuideTopic}
             onSelectExercise={handleNavigateFromGuide}
           />
         </main>
@@ -442,6 +512,9 @@ export function App() {
         <main className="flex-1 overflow-y-auto">
           <ExamGuideView
             guide={EXAM_GUIDE}
+            pumpingGuide={PUMPING_GUIDE}
+            topic={guideTopic}
+            onChangeTopic={setGuideTopic}
             exercises={EXERCISES}
             onSelectExercise={handleNavigateFromGuide}
             isRubricChecked={isRubricChecked}
@@ -459,7 +532,7 @@ export function App() {
               selectedId={selectedExercise?.id ?? ''}
               onSelectExercise={selectExercise}
               filters={filters}
-              onChangeFilters={setFilters}
+              onChangeFilters={handleChangeFilters}
               getMastery={getMastery}
               isBookmarked={isBookmarked}
               onToggleBookmark={toggleBookmark}
@@ -481,7 +554,7 @@ export function App() {
                   selectedId={selectedExercise?.id ?? ''}
                   onSelectExercise={selectExercise}
                   filters={filters}
-                  onChangeFilters={setFilters}
+                  onChangeFilters={handleChangeFilters}
                   getMastery={getMastery}
                   isBookmarked={isBookmarked}
                   onToggleBookmark={toggleBookmark}

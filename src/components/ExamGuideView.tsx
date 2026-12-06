@@ -12,13 +12,16 @@ import {
   Square,
   Zap,
 } from 'lucide-react';
-import { FLAVOR_LABELS, type ExamGuideData, type Exercise } from '../data/types';
+import { FLAVOR_LABELS, type ExamGuideData, type Exercise, type PumpingGuideData } from '../data/types';
 import { MathBlock, MathText } from './MathText';
 
 type GuideTab = 'blueprint' | 'turnstile' | 'matrix' | 'rubric';
 
 interface ExamGuideViewProps {
   guide: ExamGuideData;
+  pumpingGuide: PumpingGuideData;
+  topic: 'midterm1' | 'midterm2';
+  onChangeTopic: (topic: 'midterm1' | 'midterm2') => void;
   exercises: Exercise[];
   onSelectExercise: (exerciseId: string) => void;
   isRubricChecked: (id: string) => boolean;
@@ -28,6 +31,9 @@ interface ExamGuideViewProps {
 
 export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
   guide,
+  pumpingGuide,
+  topic,
+  onChangeTopic,
   exercises,
   onSelectExercise,
   isRubricChecked,
@@ -44,8 +50,10 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
     return map;
   }, [exercises]);
 
-  const checkedCount = guide.rubricChecklist.filter((item) => isRubricChecked(item.id)).length;
-  const totalRubric = guide.rubricChecklist.length;
+  const activeRubricList =
+    topic === 'midterm2' ? pumpingGuide.markingGuidelines : guide.rubricChecklist;
+  const checkedCount = activeRubricList.filter((item) => isRubricChecked(item.id)).length;
+  const totalRubric = activeRubricList.length;
 
   const tabs: Array<{ id: GuideTab; label: React.ReactNode; icon: React.ReactNode }> = [
     {
@@ -78,44 +86,256 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-14">
       {/* Intro Header */}
       <header className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          <Compass className="w-4 h-4" />
-          2IRR90 Exam Strategy &amp; Grader Standards (2026)
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <Compass className="w-4 h-4" />
+            2IRR90 Exam Strategy &amp; Grader Standards (2026)
+          </div>
+
+          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm1')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm1'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Midterm 1: Automaton Eng.
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm2')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm2'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Midterm 2: Pumping Lemma
+            </button>
+          </div>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] font-academic">
-          Automaton Engineering Proof Playbook
+          {topic === 'midterm2'
+            ? 'Pumping Lemma Strategy, Closure & Rubric'
+            : 'Automaton Engineering Proof Playbook'}
         </h1>
         <p className="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          Everything needed to write full-credit Rick Erkens–style 2026 proofs: the 5-step proof
-          blueprint, properties of <MathText text="$\vdash_M^*$" inline />, construction patterns
-          mapped to practice exercises, and real 2025 Ans grading pitfalls.
+          {topic === 'midterm2' ? (
+            'Formal CFL & Regular Pumping Lemmas, contraposition setup, parse-tree height sketch (Lecture 8), CFL closure facts, official Question 2 marking guidelines (E/G/S/I/P/N), and common pitfalls.'
+          ) : (
+            <>
+              Everything needed to write full-credit Rick Erkens–style 2026 proofs: the 5-step proof
+              blueprint, properties of <MathText text="$\vdash_M^*$" inline />, construction patterns
+              mapped to practice exercises, and real 2025 Ans grading pitfalls.
+            </>
+          )}
         </p>
 
-        {/* Sub-Navigation Tabs */}
-        <div className="pt-3 flex flex-wrap gap-2">
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
-                    : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Sub-Navigation Tabs (Midterm 1 only) */}
+        {topic === 'midterm1' && (
+          <div className="pt-3 flex flex-wrap gap-2">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
+                      : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </header>
 
-      {/* Tab 1: 2026 Proof Blueprint */}
-      {activeTab === 'blueprint' && (
+      {topic === 'midterm2' ? (
+        <div className="space-y-6">
+          {/* Formal Lemmas & Contraposition */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Formal Pumping Lemmas &amp; Contraposition
+            </h2>
+            <div className="space-y-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  CFL Pumping Lemma (Lecture 7)
+                </div>
+                <MathBlock math={pumpingGuide.lemmaStatement} displayMode={true} />
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  Contraposition Form Used in Proofs
+                </div>
+                <MathBlock math={pumpingGuide.contrapositionStatement} displayMode={true} />
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  Regular Languages Pumping Lemma (Warm-Up)
+                </div>
+                <MathBlock math={pumpingGuide.regularLemmaStatement} displayMode={true} />
+              </div>
+              <div className="rounded-xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/50 dark:bg-sky-950/20 p-4 text-sm text-[var(--text-primary)]">
+                <div className="text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300 mb-1">
+                  Why the Lemma Holds (Lecture 8 Parse-Tree Sketch)
+                </div>
+                <MathText text={pumpingGuide.parseTreeSketchSummary} />
+              </div>
+            </div>
+          </section>
+
+          {/* CFL Closure Facts */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Context-Free Closure Properties (Lecture 8)
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {pumpingGuide.cflClosureFacts.map((fact, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      <MathText text={fact.operation} inline />
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
+                        fact.closed
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+                          : 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
+                      }`}
+                    >
+                      {fact.closed ? 'Closed' : 'Not Closed'}
+                    </span>
+                  </div>
+                  <MathText text={fact.witnessOrReason} className="text-xs text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Official Marking Guidelines + Interactive Checklist */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  Question 2 Official Marking Checklist ({checkedCount}/{totalRubric})
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  From marking-pumping-lemma.pdf — check every item before submitting your Q2 proof.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClearRubricChecks}
+                disabled={checkedCount === 0}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Clear Checks
+              </button>
+            </div>
+            <div className="space-y-2">
+              {pumpingGuide.markingGuidelines.map((item) => {
+                const checked = isRubricChecked(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onToggleRubricItem(item.id)}
+                    className={`w-full text-left rounded-xl border p-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
+                      checked
+                        ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800/70 dark:bg-emerald-950/30'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)]/50'
+                    }`}
+                  >
+                    {checked ? (
+                      <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <Square className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-1">
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">
+                        {item.criterion}
+                      </div>
+                      <MathText text={item.detail} className="text-xs text-[var(--text-secondary)]" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2">
+              {pumpingGuide.scoreBands.map((band) => (
+                <div
+                  key={band.grade}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
+                    <span>{band.grade}</span>
+                    <span className="text-[var(--accent)]">{band.points}</span>
+                  </div>
+                  <p className="text-[var(--text-secondary)]">{band.summary}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Common Pumping Lemma Pitfalls */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2">
+              <AlertOctagon className="w-5 h-5 text-rose-500" />
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                Real Grading Pitfalls (Lectures &amp; 2025 Exam Feedback)
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {pumpingGuide.commonMistakes.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">{m.title}</h3>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60">
+                      {m.source}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/25 p-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 mb-1">
+                        ✗ Pitfall
+                      </div>
+                      <MathBlock math={m.badExample} displayMode={false} className="text-sm" />
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/25 p-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1">
+                        ✓ Correct Reasoning
+                      </div>
+                      <MathBlock math={m.goodExample} displayMode={false} className="text-sm" />
+                    </div>
+                  </div>
+                  <MathText text={m.explanation} className="text-sm text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <>
+          {/* Tab 1: 2026 Proof Blueprint */}
+          {activeTab === 'blueprint' && (
         <section className="space-y-4">
           {guide.proofTemplateSteps.map((step) => (
             <div
@@ -409,6 +629,8 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
             </div>
           </section>
         </div>
+      )}
+        </>
       )}
     </div>
   );

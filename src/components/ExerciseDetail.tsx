@@ -20,12 +20,15 @@ import {
   DIFFICULTY_LABELS,
   FLAVOR_LABELS,
   PROVENANCE_LABELS,
+  PUMPING_TECHNIQUE_LABELS,
+  type Difficulty,
   type Exercise,
   type FormalConstruction,
   type MasteryStatus,
   type Proof2026,
   type ProofProvenance,
-  type Difficulty,
+  type PumpingSolution,
+  type PumpingSubPart,
 } from '../data/types';
 import { MathBlock, MathText } from './MathText';
 import { OldVsNewCompare } from './OldVsNewCompare';
@@ -57,6 +60,44 @@ function getProvenanceBadgeClass(provenance: ProofProvenance): string {
       return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60';
     case 'newly-authored':
       return 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60';
+    case 'model-archive':
+      return 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60';
+    case 'missing-solution':
+      return 'bg-stone-100 text-stone-700 border-stone-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+  }
+}
+
+function getSubPartVerdictBadge(verdict?: PumpingSubPart['verdict']): { label: string; className: string } | null {
+  switch (verdict) {
+    case 'cfl':
+    case 'regular':
+      return {
+        label: verdict === 'regular' ? 'Regular' : 'Context-Free (CFG/PDA)',
+        className: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      };
+    case 'non-cfl':
+    case 'non-regular':
+      return {
+        label: verdict === 'non-regular' ? 'Not Regular' : 'Not Context-Free (PL)',
+        className: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+      };
+    case 'false':
+      return {
+        label: 'Disproved (Counterexample)',
+        className: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+      };
+    case 'true':
+      return {
+        label: 'True',
+        className: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      };
+    case 'unsolved':
+      return {
+        label: 'Solution Missing / Blank in Source',
+        className: 'bg-stone-200 text-stone-700 border-stone-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      };
+    default:
+      return null;
   }
 }
 
@@ -183,6 +224,9 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
   const [notesOpen, setNotesOpen] = useState(() => note.trim().length > 0);
   const [lemmaOpen, setLemmaOpen] = useState(true);
 
+  const isPumping = (exercise.midterm ?? 'midterm1') === 'midterm2';
+  const hasSolvedPumping = Boolean(exercise.pumpingSolution) && exercise.hasSolution !== false;
+
   const activeSolution = useMemo(() => {
     if (solutionIdx > 0 && exercise.alternativeSolutions?.[solutionIdx - 1]) {
       const alt = exercise.alternativeSolutions[solutionIdx - 1]!;
@@ -199,14 +243,30 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
     };
   }, [exercise, solutionIdx]);
 
+  const activePumpingSolution: PumpingSolution | undefined = useMemo(() => {
+    if (solutionIdx > 0 && exercise.alternativePumpingSolutions?.[solutionIdx - 1]) {
+      return exercise.alternativePumpingSolutions[solutionIdx - 1]!.solution;
+    }
+    return exercise.pumpingSolution;
+  }, [exercise, solutionIdx]);
+
   const stepDefs = useMemo(() => {
-    const proof: Proof2026 = activeSolution.proof;
+    if (isPumping) {
+      if (!activePumpingSolution) return [];
+      return [
+        { id: 'pl-setup', label: activePumpingSolution.chosenWord ? '1. Setup & Chosen Word s' : '1. Setup & Strategy' },
+        { id: 'pl-cases', label: activePumpingSolution.subParts ? '2. Part-by-Part Solutions' : '2. Case Analysis' },
+        { id: 'pl-conclusion', label: '3. Conclusion' },
+      ];
+    }
+
+    const proof: Proof2026 | undefined = activeSolution.proof;
     const base = [
       { id: 'hint', label: '1. Hint & Pattern' },
       { id: 'intuition', label: '2. Construction Intuition' },
       { id: 'construction', label: '3. Formal Construction' },
     ];
-    if (proof.kind === 'non-closure') {
+    if (proof?.kind === 'non-closure') {
       return [...base, { id: 'proof-nonclosure', label: '4. Non-Closure Proof & Conclusion' }];
     }
     return [
@@ -214,7 +274,7 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
       { id: 'proof-subset', label: '4. Proof — ⊆ Direction' },
       { id: 'proof-superset', label: '5. Proof — ⊇ Direction & Conclusion' },
     ];
-  }, [activeSolution.proof]);
+  }, [isPumping, activePumpingSolution, activeSolution.proof]);
 
   const [revealedSteps, setRevealedSteps] = useState<boolean[]>(() =>
     stepDefs.map(() => false)
@@ -291,6 +351,15 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                  isPumping
+                    ? 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60'
+                    : 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60'
+                }`}
+              >
+                {isPumping ? 'Midterm 2: Pumping Lemma' : 'Midterm 1: Automaton Eng.'}
+              </span>
+              <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getProvenanceBadgeClass(
                   exercise.provenance
                 )}`}
@@ -310,6 +379,14 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
                   className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                 >
                   {FLAVOR_LABELS[fl]}
+                </span>
+              ))}
+              {(exercise.pumpingTechniques ?? []).map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                >
+                  {PUMPING_TECHNIQUE_LABELS[tech]}
                 </span>
               ))}
             </div>
@@ -426,152 +503,370 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-center">
             <MathBlock math={exercise.formalDefinition} displayMode={true} />
           </div>
+          {exercise.promptHint && (
+            <div className="rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 px-3.5 py-2.5 text-sm text-amber-950 dark:text-amber-100">
+              <MathText text={exercise.promptHint} />
+            </div>
+          )}
         </section>
 
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Concrete Worked Example
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                Input
+        {exercise.workedExample && (
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              {isPumping ? 'Membership Intuition Examples' : 'Concrete Worked Example'}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  {isPumping ? 'Words in L' : 'Input'}
+                </div>
+                <div className="math-scroll-container text-sm">
+                  <MathBlock math={exercise.workedExample.input} displayMode={false} />
+                </div>
               </div>
-              <div className="math-scroll-container text-sm">
-                <MathBlock math={exercise.workedExample.input} displayMode={false} />
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  {isPumping ? 'Words Not in L' : 'Result'}
+                </div>
+                <div className="math-scroll-container text-sm">
+                  <MathBlock math={exercise.workedExample.output} displayMode={false} />
+                </div>
               </div>
             </div>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                Result
-              </div>
-              <div className="math-scroll-container text-sm">
-                <MathBlock math={exercise.workedExample.output} displayMode={false} />
-              </div>
+            <div className="text-sm text-[var(--text-secondary)] pt-1">
+              <MathText text={exercise.workedExample.explanation} />
             </div>
-          </div>
-          <div className="text-sm text-[var(--text-secondary)] pt-1">
-            <MathText text={exercise.workedExample.explanation} />
-          </div>
-        </section>
+          </section>
+        )}
       </div>
 
-      {/* View / Study Controls Bar */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-xs flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            {exercise.oldComparison && (
-              <button
-                type="button"
-                onClick={() => onToggleCompareMode(!compareMode)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  compareMode
-                    ? 'bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-200'
-                    : 'bg-[var(--bg-page)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                <Columns2 className="w-4 h-4" />
-                Side-by-Side: Old (Y2/Y3 ⇔) vs. New (2026 ⊆/⊇)
-              </button>
-            )}
+      {/* View / Study Controls Bar (hidden when Midterm 2 solution is empty) */}
+      {(stepDefs.length > 0 || exercise.oldComparison) && (
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-xs flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {exercise.oldComparison && (
+                <button
+                  type="button"
+                  onClick={() => onToggleCompareMode(!compareMode)}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    compareMode
+                      ? 'bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-200'
+                      : 'bg-[var(--bg-page)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                  }`}
+                >
+                  <Columns2 className="w-4 h-4" />
+                  Side-by-Side: Old (Y2/Y3 ⇔) vs. New (2026 ⊆/⊇)
+                </button>
+              )}
 
-            {/* Solution Switcher Tabs if alternativeSolutions exist */}
-            {!showDiffView &&
-              exercise.alternativeSolutions &&
-              exercise.alternativeSolutions.length > 0 && (
-                <div className="inline-flex flex-wrap items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setSolutionIdx(0)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                      solutionIdx === 0
-                        ? 'bg-[var(--accent)] text-white'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    Main Construction
-                  </button>
-                  {exercise.alternativeSolutions.map((alt, i) => (
+              {/* Solution Switcher Tabs for Midterm 1 */}
+              {!isPumping &&
+                !showDiffView &&
+                exercise.alternativeSolutions &&
+                exercise.alternativeSolutions.length > 0 && (
+                  <div className="inline-flex flex-wrap items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 gap-0.5">
                     <button
-                      key={i}
                       type="button"
-                      onClick={() => setSolutionIdx(i + 1)}
+                      onClick={() => setSolutionIdx(0)}
                       className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                        solutionIdx === i + 1
+                        solutionIdx === 0
                           ? 'bg-[var(--accent)] text-white'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      Alternative: {alt.title}
+                      Main Construction
                     </button>
-                  ))}
-                </div>
-              )}
+                    {exercise.alternativeSolutions.map((alt, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSolutionIdx(i + 1)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          solutionIdx === i + 1
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        Alternative: {alt.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+              {/* Solution Switcher Tabs for Midterm 2 */}
+              {isPumping &&
+                exercise.alternativePumpingSolutions &&
+                exercise.alternativePumpingSolutions.length > 0 && (
+                  <div className="inline-flex flex-wrap items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSolutionIdx(0)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                        solutionIdx === 0
+                          ? 'bg-[var(--accent)] text-white'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      Main Proof
+                    </button>
+                    {exercise.alternativePumpingSolutions.map((alt, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSolutionIdx(i + 1)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          solutionIdx === i + 1
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {alt.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+            </div>
+
+            {/* Study Mode Progressive Reveal Controls */}
+            {!showDiffView && studyMode && stepDefs.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-[var(--text-muted)] mr-1">
+                  {revealedCount}/{stepDefs.length} revealed
+                </span>
+                <button
+                  type="button"
+                  onClick={revealNextStep}
+                  disabled={allRevealed}
+                  title="Shortcut: R or Space"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Reveal Next Step
+                </button>
+                <button
+                  type="button"
+                  onClick={revealAll}
+                  disabled={allRevealed}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+                >
+                  Reveal All
+                </button>
+                <button
+                  type="button"
+                  onClick={hideAll}
+                  disabled={revealedCount === 0}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  Hide All
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Study Mode Progressive Reveal Controls */}
-          {!showDiffView && studyMode && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-[var(--text-muted)] mr-1">
-                {revealedCount}/{stepDefs.length} revealed
-              </span>
-              <button
-                type="button"
-                onClick={revealNextStep}
-                disabled={allRevealed}
-                title="Shortcut: R or Space"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                Reveal Next Step
-              </button>
-              <button
-                type="button"
-                onClick={revealAll}
-                disabled={allRevealed}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
-              >
-                Reveal All
-              </button>
-              <button
-                type="button"
-                onClick={hideAll}
-                disabled={revealedCount === 0}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
-              >
-                <EyeOff className="w-3.5 h-3.5" />
-                Hide All
-              </button>
+          {/* Step Progress Pills in Study Mode */}
+          {!showDiffView && studyMode && stepDefs.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+              {stepDefs.map((step, idx) => {
+                const revealed = Boolean(revealedSteps[idx]);
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => toggleStep(idx)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                      revealed
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {step.label}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
+      )}
 
-        {/* Step Progress Pills in Study Mode */}
-        {!showDiffView && studyMode && (
-          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
-            {stepDefs.map((step, idx) => {
-              const revealed = Boolean(revealedSteps[idx]);
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => toggleStep(idx)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                    revealed
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {step.label}
-                </button>
-              );
-            })}
+      {/* Main Content */}
+      {isPumping ? (
+        !hasSolvedPumping || !activePumpingSolution ? (
+          <section className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+              Solution Left Empty
+            </div>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+              No Official Solution Found in Course Materials
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+              This exercise appears on the problem sheet, bundle, or past exam, but no matching official solution or past elaboration exists in the collected files yet. Per your request, the solution has been left empty rather than generated.
+            </p>
+          </section>
+        ) : (
+          <div className="space-y-4">
+            {/* PL Step 1: Setup & Chosen Word */}
+            <StepCard
+              title={activePumpingSolution.chosenWord ? '1. Setup & Choice of Word s' : '1. Strategy & Setup'}
+              icon={<Lightbulb className="w-4 h-4 text-amber-500" />}
+              visible={isStepVisible(0)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(0)}
+            >
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25">
+                    {activePumpingSolution.lemmaKind === 'regular'
+                      ? 'Pumping Lemma for Regular Languages'
+                      : activePumpingSolution.lemmaKind === 'mixed'
+                      ? 'Mixed CFL / Non-CFL Analysis'
+                      : 'Pumping Lemma for Context-Free Languages'}
+                  </span>
+                  {solutionIdx > 0 && exercise.alternativePumpingSolutions?.[solutionIdx - 1]?.source && (
+                    <span className="text-xs text-[var(--text-muted)]">
+                      Source: {exercise.alternativePumpingSolutions[solutionIdx - 1]!.source}
+                    </span>
+                  )}
+                </div>
+                {activePumpingSolution.chosenWord && (
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                      Chosen Parametrized Word
+                    </div>
+                    <MathBlock math={activePumpingSolution.chosenWord} displayMode={true} />
+                    {activePumpingSolution.wordJustification && (
+                      <div className="text-xs text-[var(--text-secondary)] pt-1">
+                        <MathText text={activePumpingSolution.wordJustification} />
+                      </div>
+                    )}
+                  </div>
+                )}
+                <MathText
+                  text={activePumpingSolution.setupText}
+                  className="text-[15px] leading-relaxed"
+                />
+              </div>
+            </StepCard>
+
+            {/* PL Step 2: Cases OR Sub-Parts */}
+            <StepCard
+              title={activePumpingSolution.subParts ? '2. Part-by-Part Solutions' : '2. Case Distinction & Pumping Contradictions'}
+              icon={<Wrench className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
+              visible={isStepVisible(1)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(1)}
+            >
+              {activePumpingSolution.subParts ? (
+                <div className="space-y-4">
+                  {activePumpingSolution.subParts.map((part, pIdx) => {
+                    const vBadge = getSubPartVerdictBadge(part.verdict);
+                    return (
+                      <div
+                        key={pIdx}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[var(--text-primary)]">
+                            Part {part.partLabel}
+                          </span>
+                          {vBadge && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-xs font-medium border ${vBadge.className}`}
+                            >
+                              {vBadge.label}
+                            </span>
+                          )}
+                        </div>
+                        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2">
+                          <MathBlock math={part.definition} displayMode={false} />
+                        </div>
+                        {part.chosenWord && (
+                          <div className="text-xs text-[var(--text-secondary)]">
+                            Word: <MathBlock math={part.chosenWord} displayMode={false} />
+                          </div>
+                        )}
+                        {part.solutionText && (
+                          <MathText
+                            text={part.solutionText}
+                            className="text-sm leading-relaxed text-[var(--text-primary)]"
+                          />
+                        )}
+                        {part.cases && part.cases.length > 0 && (
+                          <div className="space-y-2.5 pt-1">
+                            {part.cases.map((c, cIdx) => (
+                              <div
+                                key={cIdx}
+                                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-xs font-semibold text-[var(--text-primary)]">
+                                    <MathText text={c.label} inline />
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800">
+                                    Pump: <MathBlock math={c.pumpedIndex} displayMode={false} />
+                                  </span>
+                                </div>
+                                <MathText
+                                  text={c.argument}
+                                  className="text-sm leading-relaxed text-[var(--text-secondary)]"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {part.conclusion && (
+                          <div className="text-xs font-medium text-[var(--text-muted)] pt-1 border-t border-[var(--border-subtle)]">
+                            <MathText text={part.conclusion} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {(activePumpingSolution.cases ?? []).map((c, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                          <MathText text={c.label} inline />
+                        </h4>
+                        <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800">
+                          Pump: <MathBlock math={c.pumpedIndex} displayMode={false} />
+                        </span>
+                      </div>
+                      <MathText
+                        text={c.argument}
+                        className="text-[15px] leading-relaxed text-[var(--text-primary)]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </StepCard>
+
+            {/* PL Step 3: Conclusion */}
+            <StepCard
+              title="3. Appeal to the Pumping Lemma & Conclusion"
+              icon={<BookCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+              visible={isStepVisible(2)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(2)}
+            >
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-4">
+                <MathText
+                  text={activePumpingSolution.conclusion}
+                  className="text-[15px] leading-relaxed"
+                />
+              </div>
+            </StepCard>
           </div>
-        )}
-      </div>
-
-      {/* Main Content: Either Side-by-Side Diff OR Step-by-Step Proof */}
-      {showDiffView && exercise.oldComparison ? (
+        )
+      ) : showDiffView && exercise.oldComparison && activeSolution.proof ? (
         <OldVsNewCompare
           oldComparison={exercise.oldComparison}
           proof={activeSolution.proof}
@@ -587,7 +882,9 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
             onToggle={() => toggleStep(0)}
           >
             <div className="space-y-3">
-              <MathText text={exercise.hint} className="text-[15px] leading-relaxed" />
+              {exercise.hint && (
+                <MathText text={exercise.hint} className="text-[15px] leading-relaxed" />
+              )}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="text-xs font-medium text-[var(--text-muted)]">Pattern:</span>
                 {exercise.flavors.map((fl) => (
@@ -610,7 +907,9 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
             studyMode={studyMode}
             onToggle={() => toggleStep(1)}
           >
-            <MathText text={activeSolution.intuition} className="text-[15px] leading-relaxed" />
+            {activeSolution.intuition && (
+              <MathText text={activeSolution.intuition} className="text-[15px] leading-relaxed" />
+            )}
           </StepCard>
 
           {/* Step 3: Formal Automaton Construction */}
@@ -621,11 +920,13 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
             studyMode={studyMode}
             onToggle={() => toggleStep(2)}
           >
-            <ConstructionBlock construction={activeSolution.construction} />
+            {activeSolution.construction && (
+              <ConstructionBlock construction={activeSolution.construction} />
+            )}
           </StepCard>
 
           {/* Optional Auxiliary Induction Lemma (shown when Proof step 4 is revealed or Study Mode is off) */}
-          {activeSolution.proof.auxiliaryLemma && isStepVisible(3) && (
+          {activeSolution.proof?.auxiliaryLemma && isStepVisible(3) && (
             <div className="rounded-2xl border border-sky-200 dark:border-sky-800/60 bg-sky-50/50 dark:bg-sky-950/25 overflow-hidden">
               <button
                 type="button"
@@ -667,7 +968,7 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
           )}
 
           {/* Step 4 & 5: Correctness Proofs */}
-          {activeSolution.proof.kind === 'non-closure' ? (
+          {activeSolution.proof?.kind === 'non-closure' ? (
             <StepCard
               title="4. Non-Closure Proof & Conclusion"
               icon={<BookCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />}
@@ -699,7 +1000,7 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
                 studyMode={studyMode}
                 onToggle={() => toggleStep(3)}
               >
-                {activeSolution.proof.subsetProof ? (
+                {activeSolution.proof?.subsetProof ? (
                   <MathText
                     text={activeSolution.proof.subsetProof}
                     className="text-[15px] leading-relaxed"
@@ -719,18 +1020,20 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
                 onToggle={() => toggleStep(4)}
               >
                 <div className="space-y-4">
-                  {activeSolution.proof.supersetProof && (
+                  {activeSolution.proof?.supersetProof && (
                     <MathText
                       text={activeSolution.proof.supersetProof}
                       className="text-[15px] leading-relaxed"
                     />
                   )}
-                  <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-1">
-                      Conclusion
+                  {activeSolution.proof?.conclusion && (
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-1">
+                        Conclusion
+                      </div>
+                      <MathText text={activeSolution.proof.conclusion} className="text-[15px]" />
                     </div>
-                    <MathText text={activeSolution.proof.conclusion} className="text-[15px]" />
-                  </div>
+                  )}
                 </div>
               </StepCard>
             </>

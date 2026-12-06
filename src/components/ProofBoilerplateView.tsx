@@ -18,6 +18,7 @@ import {
   type BoilerplateStep,
   type MachineContextTag,
   type ProofBoilerplateData,
+  type PumpingBoilerplateTemplate,
 } from '../data/types';
 import { MathBlock, MathText } from './MathText';
 
@@ -26,6 +27,9 @@ type DisplayMode = 'side-by-side' | 'template-only' | 'example-only';
 
 interface ProofBoilerplateViewProps {
   data: ProofBoilerplateData;
+  pumpingData: PumpingBoilerplateTemplate;
+  topic: 'midterm1' | 'midterm2';
+  onChangeTopic: (topic: 'midterm1' | 'midterm2') => void;
   onSelectExercise: (exerciseId: string) => void;
 }
 
@@ -212,6 +216,9 @@ function StepRowCard({
 
 export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
   data,
+  pumpingData,
+  topic,
+  onChangeTopic,
   onSelectExercise,
 }) => {
   const [subTab, setSubTab] = useState<BoilerplateSubTab>('templates');
@@ -247,66 +254,216 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-16">
       {/* Top Banner Header */}
       <header className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          <FileText className="w-4 h-4" />
-          2IRR90 Proof-by-Construction Boilerplate &amp; Definition Reference
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <FileText className="w-4 h-4" />
+            {topic === 'midterm2'
+              ? '2IRR90 Pumping Lemma Boilerplate & Choice-of-Word Guide'
+              : '2IRR90 Proof-by-Construction Boilerplate & Definition Reference'}
+          </div>
+
+          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm1')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm1'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Midterm 1: Automaton Eng.
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm2')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm2'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Midterm 2: Pumping Lemma
+            </button>
+          </div>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] font-academic">
-          Ready-to-Use Proof Boilerplates &amp; Citation Guide
+          {topic === 'midterm2'
+            ? pumpingData.title
+            : 'Ready-to-Use Proof Boilerplates & Citation Guide'}
         </h1>
         <p className="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          Master the exact sentence-by-sentence structure from Rick Erkens&apos;s 2026 handout
-          slides: copyable fill-in-the-blank templates for every construction pattern, a cheat sheet
-          for when to write <MathText text='*"by definition of $\delta^\prime$"*' inline /> vs.{' '}
-          <MathText text='*"by the structure of $N$"*' inline />, and the{' '}
-          <strong>Split → Switch (N ↔ D) → Glue</strong> pipeline.
+          {topic === 'midterm2' ? (
+            pumpingData.subtitle
+          ) : (
+            <>
+              Master the exact sentence-by-sentence structure from Rick Erkens&apos;s 2026 handout
+              slides: copyable fill-in-the-blank templates for every construction pattern, a cheat sheet
+              for when to write <MathText text='*"by definition of $\delta^\prime$"*' inline /> vs.{' '}
+              <MathText text='*"by the structure of $N$"*' inline />, and the{' '}
+              <strong>Split → Switch (N ↔ D) → Glue</strong> pipeline.
+            </>
+          )}
         </p>
 
-        {/* Sub-Navigation Pills */}
-        <div className="pt-2 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSubTab('templates')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-              subTab === 'templates'
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
-                : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            1. Copyable Proof Boilerplates (5 Patterns)
-          </button>
+        {/* Sub-Navigation Pills (Midterm 1 only) */}
+        {topic === 'midterm1' && (
+          <div className="pt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('templates')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                subTab === 'templates'
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
+                  : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+              }`}
+            >
+              <FileText className="w-4 h-4" />
+              1. Copyable Proof Boilerplates (5 Patterns)
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSubTab('definitions')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-              subTab === 'definitions'
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
-                : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-            }`}
-          >
-            <BookMarked className="w-4 h-4" />
-            2. &ldquo;When to Refer to Which Definition&rdquo; Cheat Sheet
-          </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('definitions')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                subTab === 'definitions'
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
+                  : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" />
+              2. &ldquo;When to Refer to Which Definition&rdquo; Cheat Sheet
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSubTab('pipeline')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-              subTab === 'pipeline'
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
-                : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-            }`}
-          >
-            <ArrowLeftRight className="w-4 h-4" />
-            3. ⊆ vs ⊇ Pipeline (When to Switch D ↔ N) &amp; Language Map
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setSubTab('pipeline')}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                subTab === 'pipeline'
+                  ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-xs'
+                  : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+              }`}
+            >
+              <ArrowLeftRight className="w-4 h-4" />
+              3. ⊆ vs ⊇ Pipeline (When to Switch D ↔ N) &amp; Language Map
+            </button>
+          </div>
+        )}
       </header>
 
-      {/* SUB-TAB 1: COPYABLE PROOF BOILERPLATES BY PATTERN */}
-      {subTab === 'templates' && activeFlavor && (
+      {topic === 'midterm2' ? (
+        <div className="space-y-6">
+          {/* Copyable Standard Phrasing */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  Copyable Fill-in-the-Blank Boilerplate
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  From Lecture 7 Slide 24 &amp; Lecture 8 Slide 12 — write this down first on every Question 2.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(pumpingData.copyablePlainText, 'plain')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  {copiedKind === 'plain' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKind === 'plain' ? 'Copied Text' : 'Copy Plain Text'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(pumpingData.copyableLatex, 'latex')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90 cursor-pointer"
+                >
+                  {copiedKind === 'latex' ? <Check className="w-3.5 h-3.5" /> : <FileCode2 className="w-3.5 h-3.5" />}
+                  {copiedKind === 'latex' ? 'Copied LaTeX' : 'Copy LaTeX'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectExercise(pumpingData.workedExampleId)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
+                >
+                  Open Worked Example
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {pumpingData.boilerplateLines.map((line, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 flex items-start gap-3"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <MathText text={line} className="text-sm text-[var(--text-primary)] leading-relaxed" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Word Choice Tips */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Tips: Choosing the Word s ∈ L
+            </h2>
+            <div className="space-y-3">
+              {pumpingData.wordChoiceTips.map((tip, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5"
+                >
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">{tip.title}</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {tip.badExample && (
+                      <div className="rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/25 p-3">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 mb-1">
+                          ✗ Fails / Too Weak
+                        </div>
+                        <MathBlock math={tip.badExample} displayMode={false} className="text-sm" />
+                      </div>
+                    )}
+                    {tip.goodExample && (
+                      <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/25 p-3">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1">
+                          ✓ Smart Choice
+                        </div>
+                        <MathBlock math={tip.goodExample} displayMode={false} className="text-sm" />
+                      </div>
+                    )}
+                  </div>
+                  <MathText text={tip.explanation} className="text-sm text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Case Distinction Rules */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Tips: Case Distinction Discipline (Lectures 7 &amp; 8)
+            </h2>
+            <ul className="space-y-2">
+              {pumpingData.caseDistinctionRules.map((rule, i) => (
+                <li
+                  key={i}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-sm text-[var(--text-primary)]"
+                >
+                  <MathText text={rule} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      ) : (
+        <>
+          {/* SUB-TAB 1: COPYABLE PROOF BOILERPLATES BY PATTERN */}
+          {subTab === 'templates' && activeFlavor && (
         <div className="space-y-6">
           {/* Pattern Selector Bar */}
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-xs space-y-4">
@@ -833,6 +990,8 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
             </div>
           </section>
         </div>
+      )}
+        </>
       )}
     </div>
   );
