@@ -4,15 +4,19 @@ import {
   EXERCISES,
   MIDTERM1_EXERCISES,
   MIDTERM2_EXERCISES,
+  MIDTERM3_EXERCISES,
   PROOF_BOILERPLATE,
   PUMPING_BOILERPLATE,
   PUMPING_GUIDE,
+  TURING_BOILERPLATE,
+  TURING_GUIDE,
 } from '../src/data/index.ts';
 import type {
   Exercise,
   FormalConstruction,
   Proof2026,
   PumpingSolution,
+  TuringSolution,
 } from '../src/data/types.ts';
 
 declare const process: { exit(code?: number): never };
@@ -241,9 +245,63 @@ function validatePumpingSolution(ps: PumpingSolution, prefix: string) {
   });
 }
 
+function validateTuringSolution(ts: TuringSolution, prefix: string) {
+  validateNonEmpty(ts.assumptionAndSetup, `${prefix}.assumptionAndSetup`);
+  checkProseMath(ts.assumptionAndSetup, `${prefix}.assumptionAndSetup`);
+  validateNonEmpty(ts.conclusion, `${prefix}.conclusion`);
+  checkProseMath(ts.conclusion, `${prefix}.conclusion`);
+
+  if (ts.knownProblem) {
+    checkKatexRaw(ts.knownProblem, `${prefix}.knownProblem`);
+  }
+  checkProseMath(ts.outerMachineTitle, `${prefix}.outerMachineTitle`);
+  checkProseMath(ts.outerMachineSpec, `${prefix}.outerMachineSpec`);
+  checkProseMath(ts.innerMachineTitle, `${prefix}.innerMachineTitle`);
+  checkProseMath(ts.innerMachineSpec, `${prefix}.innerMachineSpec`);
+
+  ts.verificationCases?.forEach((vc, idx) => {
+    const vCtx = `${prefix}.verificationCases[${idx}]`;
+    validateNonEmpty(vc.label, `${vCtx}.label`);
+    validateNonEmpty(vc.argument, `${vCtx}.argument`);
+    checkProseMath(vc.label, `${vCtx}.label`);
+    checkProseMath(vc.argument, `${vCtx}.argument`);
+  });
+
+  ts.equivalenceSteps?.forEach((step, idx) => {
+    const sCtx = `${prefix}.equivalenceSteps[${idx}]`;
+    validateNonEmpty(step.formula, `${sCtx}.formula`);
+    checkKatexRaw(step.formula, `${sCtx}.formula`);
+    if (step.justification && step.justification.trim().length > 0) {
+      checkKatexRaw(step.justification, `${sCtx}.justification`);
+    }
+  });
+
+  ts.subParts?.forEach((part, pIdx) => {
+    const pCtx = `${prefix}.subParts[${pIdx}]`;
+    validateNonEmpty(part.partLabel, `${pCtx}.partLabel`);
+    if (part.reductionMethod) {
+      checkKatexRaw(part.reductionMethod, `${pCtx}.reductionMethod`);
+    }
+    checkProseMath(part.solutionText, `${pCtx}.solutionText`);
+    checkProseMath(part.outerMachineTitle, `${pCtx}.outerMachineTitle`);
+    checkProseMath(part.outerMachineSpec, `${pCtx}.outerMachineSpec`);
+    checkProseMath(part.innerMachineTitle, `${pCtx}.innerMachineTitle`);
+    checkProseMath(part.innerMachineSpec, `${pCtx}.innerMachineSpec`);
+    part.cases?.forEach((c, cIdx) => {
+      const cCtx = `${pCtx}.cases[${cIdx}]`;
+      validateNonEmpty(c.label, `${cCtx}.label`);
+      validateNonEmpty(c.argument, `${cCtx}.argument`);
+      checkProseMath(c.label, `${cCtx}.label`);
+      checkProseMath(c.argument, `${cCtx}.argument`);
+    });
+    checkProseMath(part.conclusion, `${pCtx}.conclusion`);
+  });
+}
+
 function validateExercise(ex: Exercise, idx: number) {
   const prefix = `Exercise[${idx}] (${ex.id})`;
   const isPumping = (ex.midterm ?? 'midterm1') === 'midterm2';
+  const isTuring = (ex.midterm ?? 'midterm1') === 'midterm3';
 
   validateNonEmpty(ex.id, `${prefix}.id`);
   validateNonEmpty(ex.title, `${prefix}.title`);
@@ -292,6 +350,29 @@ function validateExercise(ex: Exercise, idx: number) {
         const altPrefix = `${prefix}.alternativePumpingSolutions[${altIdx}]`;
         validateNonEmpty(alt.title, `${altPrefix}.title`);
         validatePumpingSolution(alt.solution, `${altPrefix}.solution`);
+      });
+    }
+    return;
+  }
+
+  if (isTuring) {
+    if (ex.hasSolution === false) {
+      if (ex.turingSolution) {
+        addError(`${prefix}.turingSolution`, 'Unsolved exercise (hasSolution: false) must leave turingSolution empty');
+      }
+      if (ex.provenance !== 'missing-solution') {
+        addError(`${prefix}.provenance`, 'Unsolved exercise must have provenance "missing-solution"');
+      }
+    } else {
+      if (!ex.turingSolution) {
+        addError(`${prefix}.turingSolution`, 'Solved Module 3 exercise must define turingSolution');
+      } else {
+        validateTuringSolution(ex.turingSolution, `${prefix}.turingSolution`);
+      }
+      ex.alternativeTuringSolutions?.forEach((alt, altIdx) => {
+        const altPrefix = `${prefix}.alternativeTuringSolutions[${altIdx}]`;
+        validateNonEmpty(alt.title, `${altPrefix}.title`);
+        validateTuringSolution(alt.solution, `${altPrefix}.solution`);
       });
     }
     return;
@@ -366,7 +447,7 @@ function validateExercise(ex: Exercise, idx: number) {
 
 function main() {
   console.log(
-    `Verifying ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2) and Guides...`
+    `Verifying ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2 + ${MIDTERM3_EXERCISES.length} M3) and Guides...`
   );
 
   if (MIDTERM1_EXERCISES.length !== 60) {
@@ -374,6 +455,9 @@ function main() {
   }
   if (MIDTERM2_EXERCISES.length !== 38) {
     addError('MIDTERM2_EXERCISES', `Expected exactly 38 Midterm 2 exercises, got ${MIDTERM2_EXERCISES.length}`);
+  }
+  if (MIDTERM3_EXERCISES.length !== 28) {
+    addError('MIDTERM3_EXERCISES', `Expected exactly 28 Module 3 exercises, got ${MIDTERM3_EXERCISES.length}`);
   }
 
   const seenIds = new Set<string>();
@@ -538,6 +622,46 @@ function main() {
     checkProseMath(m.explanation, `PUMPING_GUIDE.commonMistakes[${i}].explanation`);
   });
 
+  // Validate TURING_BOILERPLATE and TURING_GUIDE
+  if (!seenIds.has(TURING_BOILERPLATE.workedExampleId)) {
+    addError('TURING_BOILERPLATE.workedExampleId', `Unknown ID "${TURING_BOILERPLATE.workedExampleId}"`);
+  }
+  TURING_BOILERPLATE.turingReductionLines.forEach((line, i) => {
+    checkProseMath(line, `TURING_BOILERPLATE.turingReductionLines[${i}]`);
+  });
+  TURING_BOILERPLATE.manyOneReductionLines.forEach((line, i) => {
+    checkProseMath(line, `TURING_BOILERPLATE.manyOneReductionLines[${i}]`);
+  });
+  TURING_BOILERPLATE.fiveMachinesBreakdown.forEach((item, i) => {
+    checkKatexRaw(item.symbol, `TURING_BOILERPLATE.fiveMachinesBreakdown[${i}].symbol`);
+    checkProseMath(item.notes, `TURING_BOILERPLATE.fiveMachinesBreakdown[${i}].notes`);
+  });
+  TURING_BOILERPLATE.methodComparison.forEach((row, i) => {
+    checkProseMath(row.turingReduction, `TURING_BOILERPLATE.methodComparison[${i}].turingReduction`);
+    checkProseMath(row.manyOneReduction, `TURING_BOILERPLATE.methodComparison[${i}].manyOneReduction`);
+  });
+
+  checkKatexRaw(TURING_GUIDE.decidableDefinition, 'TURING_GUIDE.decidableDefinition');
+  checkKatexRaw(TURING_GUIDE.recognizableDefinition, 'TURING_GUIDE.recognizableDefinition');
+  checkKatexRaw(TURING_GUIDE.manyOneDefinition, 'TURING_GUIDE.manyOneDefinition');
+  TURING_GUIDE.arithmeticalHierarchy.forEach((t, i) => {
+    checkKatexRaw(t.level, `TURING_GUIDE.arithmeticalHierarchy[${i}].level`);
+    checkKatexRaw(t.examples, `TURING_GUIDE.arithmeticalHierarchy[${i}].examples`);
+    checkProseMath(t.meaning, `TURING_GUIDE.arithmeticalHierarchy[${i}].meaning`);
+  });
+  TURING_GUIDE.decidabilityFacts.forEach((f, i) => {
+    checkKatexRaw(f.claim, `TURING_GUIDE.decidabilityFacts[${i}].claim`);
+    checkProseMath(f.explanation, `TURING_GUIDE.decidabilityFacts[${i}].explanation`);
+  });
+  TURING_GUIDE.markingGuidelines.forEach((m, i) => {
+    checkProseMath(m.detail, `TURING_GUIDE.markingGuidelines[${i}].detail`);
+  });
+  TURING_GUIDE.commonMistakes.forEach((m, i) => {
+    checkKatexRaw(m.badExample, `TURING_GUIDE.commonMistakes[${i}].badExample`);
+    checkKatexRaw(m.goodExample, `TURING_GUIDE.commonMistakes[${i}].goodExample`);
+    checkProseMath(m.explanation, `TURING_GUIDE.commonMistakes[${i}].explanation`);
+  });
+
   if (errors.length > 0) {
     console.error(`\nVerification FAILED with ${errors.length} error(s):\n`);
     for (const err of errors) {
@@ -549,7 +673,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`All ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2), KaTeX expressions, references, and notation checks PASSED.`);
+  console.log(`All ${EXERCISES.length} exercises (${MIDTERM1_EXERCISES.length} M1 + ${MIDTERM2_EXERCISES.length} M2 + ${MIDTERM3_EXERCISES.length} M3), KaTeX expressions, references, and notation checks PASSED.`);
 }
 
 main();

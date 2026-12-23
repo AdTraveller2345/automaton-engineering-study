@@ -395,7 +395,7 @@ Thus $(\langle p, q, 1 \rangle, w) \vdash_D^* (\langle p', q', 1 \rangle, \varep
       transitions: [
         { lhs: String.raw`\delta(\langle p, q \rangle, a)`, rhs: String.raw`\langle \delta_A(p, a), \delta_B(q, a) \rangle`, condition: String.raw`\text{for all } p \in P,\; q \in Q,\; a \in \Sigma` },
       ],
-      notes: String.raw`Fixes minor typos in bundleselectedsolutions1.pdf p. 17 ($q_A, q_A' \to q_B, q_B'$ in the $\supseteq$ proof, and concluding $\mathcal{L}(N)$/NFA instead of $\mathcal{L}(D)$/DFA).`,
+      notes: String.raw`Fixes minor typo in bundleselectedsolutions1.pdf p. 17 ($q_A, q_A' \to q_B, q_B'$ in the $\supseteq$ proof; the updated course export PDF already corrected $\mathcal{L}(N)$/NFA to $\mathcal{L}(D)$/DFA).`,
     },
     proof: {
       kind: 'equivalence',

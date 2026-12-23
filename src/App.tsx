@@ -18,9 +18,12 @@ import {
   EXERCISES,
   MIDTERM1_EXERCISES,
   MIDTERM2_EXERCISES,
+  MIDTERM3_EXERCISES,
   PROOF_BOILERPLATE,
   PUMPING_BOILERPLATE,
   PUMPING_GUIDE,
+  TURING_BOILERPLATE,
+  TURING_GUIDE,
 } from './data';
 import { useStudyProgress } from './hooks/useStudyProgress';
 import {
@@ -55,7 +58,7 @@ export function App() {
   } = useStudyProgress();
 
   const [activeView, setActiveView] = useState<ActiveView>('exercises');
-  const [guideTopic, setGuideTopic] = useState<'midterm1' | 'midterm2'>('midterm2');
+  const [guideTopic, setGuideTopic] = useState<'midterm1' | 'midterm2' | 'midterm3'>('midterm3');
   const [filters, setFilters] = useState<ExerciseFilterState>(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState<string>(() => EXERCISES[0]?.id ?? '');
   const [compareMode, setCompareMode] = useState(false);
@@ -129,7 +132,7 @@ export function App() {
   const handleChangeFilters = useCallback(
     (next: ExerciseFilterState) => {
       setFilters(next);
-      if (next.midterm === 'midterm1' || next.midterm === 'midterm2') {
+      if (next.midterm === 'midterm1' || next.midterm === 'midterm2' || next.midterm === 'midterm3') {
         setGuideTopic(next.midterm);
       }
       const nextFiltered = filterExercises(EXERCISES, next, getMastery, isBookmarked);
@@ -141,13 +144,14 @@ export function App() {
   );
 
   const handleHeaderMidtermSwitch = useCallback(
-    (midterm: 'all' | 'midterm1' | 'midterm2') => {
+    (midterm: 'all' | 'midterm1' | 'midterm2' | 'midterm3') => {
       handleChangeFilters({
         ...filters,
         midterm,
         category: 'all',
         flavor: 'all',
         pumpingTechnique: 'all',
+        turingTechnique: 'all',
       });
     },
     [filters, handleChangeFilters]
@@ -286,6 +290,7 @@ export function App() {
                 { value: 'all', label: `All (${EXERCISES.length})` },
                 { value: 'midterm1', label: `M1: Automata (${MIDTERM1_EXERCISES.length})` },
                 { value: 'midterm2', label: `M2: Pumping (${MIDTERM2_EXERCISES.length})` },
+                { value: 'midterm3', label: `M3: TMs & Undec. (${MIDTERM3_EXERCISES.length})` },
               ] as const
             ).map((opt) => {
               const active = filters.midterm === opt.value;
@@ -503,6 +508,7 @@ export function App() {
           <ProofBoilerplateView
             data={PROOF_BOILERPLATE}
             pumpingData={PUMPING_BOILERPLATE}
+            turingData={TURING_BOILERPLATE}
             topic={guideTopic}
             onChangeTopic={setGuideTopic}
             onSelectExercise={handleNavigateFromGuide}
@@ -513,6 +519,7 @@ export function App() {
           <ExamGuideView
             guide={EXAM_GUIDE}
             pumpingGuide={PUMPING_GUIDE}
+            turingGuide={TURING_GUIDE}
             topic={guideTopic}
             onChangeTopic={setGuideTopic}
             exercises={EXERCISES}

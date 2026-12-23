@@ -19,6 +19,7 @@ import {
   FLAVOR_LABELS,
   MIDTERM_LABELS,
   PUMPING_TECHNIQUE_LABELS,
+  TURING_TECHNIQUE_LABELS,
   type ConstructionFlavor,
   type Difficulty,
   type Exercise,
@@ -27,6 +28,7 @@ import {
   type MidtermId,
   type ProofProvenance,
   type PumpingTechnique,
+  type TuringTechnique,
 } from '../data/types';
 import { MathBlock } from './MathText';
 
@@ -38,6 +40,7 @@ export interface ExerciseFilterState {
   difficulty: Difficulty | 'all';
   flavor: ConstructionFlavor | 'all';
   pumpingTechnique: PumpingTechnique | 'all';
+  turingTechnique: TuringTechnique | 'all';
   solutionStatus: 'all' | 'solved' | 'unsolved';
   examsOnly: boolean;
   hasDiffOnly: boolean;
@@ -53,6 +56,7 @@ export const DEFAULT_FILTERS: ExerciseFilterState = {
   difficulty: 'all',
   flavor: 'all',
   pumpingTechnique: 'all',
+  turingTechnique: 'all',
   solutionStatus: 'all',
   examsOnly: false,
   hasDiffOnly: false,
@@ -78,6 +82,12 @@ export function filterExercises(
     if (
       filters.pumpingTechnique !== 'all' &&
       !(ex.pumpingTechniques ?? []).includes(filters.pumpingTechnique)
+    ) {
+      return false;
+    }
+    if (
+      filters.turingTechnique !== 'all' &&
+      !(ex.turingTechniques ?? []).includes(filters.turingTechnique)
     ) {
       return false;
     }
@@ -132,8 +142,15 @@ const M2_CATEGORY_PILLS: Array<{ value: ExerciseCategory | 'all'; label: string 
   { value: 'all', label: 'All PL' },
   { value: 'pl-core', label: 'Core & Multi-Block' },
   { value: 'pl-counting', label: 'Nonlinear & Counts' },
-  { value: 'pl-structural', label: 'Palindromes & # ' },
+  { value: 'pl-structural', label: 'Palindromes & #' },
   { value: 'pl-variants', label: 'Classification & Variants' },
+];
+
+const M3_CATEGORY_PILLS: Array<{ value: ExerciseCategory | 'all'; label: string }> = [
+  { value: 'all', label: 'All TMs' },
+  { value: 'tm-sheet6', label: 'Sheet 6' },
+  { value: 'tm-re-decidable', label: 'Decidable & RE' },
+  { value: 'tm-exams', label: 'Past Exams' },
 ];
 
 const ALL_CATEGORY_PILLS: Array<{ value: ExerciseCategory | 'all'; label: string }> = [
@@ -147,6 +164,9 @@ const ALL_CATEGORY_PILLS: Array<{ value: ExerciseCategory | 'all'; label: string
   { value: 'pl-counting', label: 'M2 Bounds' },
   { value: 'pl-structural', label: 'M2 Struct.' },
   { value: 'pl-variants', label: 'M2 Mixed' },
+  { value: 'tm-sheet6', label: 'M3 Sheet 6' },
+  { value: 'tm-re-decidable', label: 'M3 Dec/RE' },
+  { value: 'tm-exams', label: 'M3 Exams' },
 ];
 
 const PROVENANCE_OPTIONS: Array<{ value: ProofProvenance | 'all'; label: string }> = [
@@ -261,6 +281,7 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
     (filters.difficulty !== 'all' ? 1 : 0) +
     (filters.flavor !== 'all' ? 1 : 0) +
     (filters.pumpingTechnique !== 'all' ? 1 : 0) +
+    (filters.turingTechnique !== 'all' ? 1 : 0) +
     (filters.solutionStatus !== 'all' ? 1 : 0) +
     (filters.examsOnly ? 1 : 0) +
     (filters.hasDiffOnly ? 1 : 0) +
@@ -277,6 +298,8 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
       ? M1_CATEGORY_PILLS
       : filters.midterm === 'midterm2'
       ? M2_CATEGORY_PILLS
+      : filters.midterm === 'midterm3'
+      ? M3_CATEGORY_PILLS
       : ALL_CATEGORY_PILLS;
 
   return (
@@ -319,12 +342,13 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
       {/* Search, Midterm Selector & Category Pills */}
       <div className="p-3 border-b border-[var(--border-subtle)] space-y-2.5">
         {/* Compact Midterm Filter Strip */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11px]">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11px]">
           {(
             [
-              { value: 'all', label: 'All Topics' },
-              { value: 'midterm1', label: 'M1: Automata' },
-              { value: 'midterm2', label: 'M2: Pumping' },
+              { value: 'all', label: 'All' },
+              { value: 'midterm1', label: 'M1' },
+              { value: 'midterm2', label: 'M2' },
+              { value: 'midterm3', label: 'M3: TM' },
             ] as const
           ).map((m) => {
             const active = filters.midterm === m.value;
@@ -332,7 +356,7 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
               <button
                 key={m.value}
                 type="button"
-                title={m.value === 'all' ? 'All Midterms' : MIDTERM_LABELS[m.value]}
+                title={m.value === 'all' ? 'All Modules' : MIDTERM_LABELS[m.value]}
                 onClick={() =>
                   onChangeFilters({
                     ...filters,
@@ -340,6 +364,7 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
                     category: 'all',
                     flavor: 'all',
                     pumpingTechnique: 'all',
+                    turingTechnique: 'all',
                   })
                 }
                 className={`py-1 px-1.5 rounded-md font-medium truncate transition-colors cursor-pointer ${
@@ -517,7 +542,7 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
             )}
 
             {/* Construction Flavor (Midterm 1) */}
-            {filters.midterm !== 'midterm2' && (
+            {(filters.midterm === 'midterm1' || filters.midterm === 'all') && (
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                   Construction Flavor
@@ -545,7 +570,7 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
             )}
 
             {/* Pumping Technique (Midterm 2) */}
-            {filters.midterm !== 'midterm1' && (
+            {(filters.midterm === 'midterm2' || filters.midterm === 'all') && (
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                   Pumping Strategy
@@ -563,6 +588,34 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
                   <option value="all">All Strategies</option>
                   {(
                     Object.entries(PUMPING_TECHNIQUE_LABELS) as Array<[PumpingTechnique, string]>
+                  ).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Turing / Undecidability Strategy (Module 3) */}
+            {(filters.midterm === 'midterm3' || filters.midterm === 'all') && (
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  TM / Reduction Strategy
+                </label>
+                <select
+                  value={filters.turingTechnique}
+                  onChange={(e) =>
+                    onChangeFilters({
+                      ...filters,
+                      turingTechnique: e.target.value as TuringTechnique | 'all',
+                    })
+                  }
+                  className="w-full px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] text-xs focus:outline-none focus:border-[var(--accent)]"
+                >
+                  <option value="all">All TM Strategies</option>
+                  {(
+                    Object.entries(TURING_TECHNIQUE_LABELS) as Array<[TuringTechnique, string]>
                   ).map(([key, label]) => (
                     <option key={key} value={key}>
                       {label}
@@ -670,12 +723,18 @@ export const ExerciseSidebar: React.FC<ExerciseSidebarProps> = ({
                     {filters.midterm === 'all' && (
                       <span
                         className={`px-1 py-0.2 rounded font-semibold ${
-                          (ex.midterm ?? 'midterm1') === 'midterm2'
+                          (ex.midterm ?? 'midterm1') === 'midterm3'
+                            ? 'bg-teal-100/90 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300'
+                            : (ex.midterm ?? 'midterm1') === 'midterm2'
                             ? 'bg-violet-100/90 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300'
                             : 'bg-sky-100/80 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'
                         }`}
                       >
-                        {(ex.midterm ?? 'midterm1') === 'midterm2' ? 'M2' : 'M1'}
+                        {(ex.midterm ?? 'midterm1') === 'midterm3'
+                          ? 'M3'
+                          : (ex.midterm ?? 'midterm1') === 'midterm2'
+                          ? 'M2'
+                          : 'M1'}
                       </span>
                     )}
                     {ex.aliases && ex.aliases.length > 0 && ex.aliases[0] && (

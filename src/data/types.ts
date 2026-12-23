@@ -1,4 +1,4 @@
-export type MidtermId = 'midterm1' | 'midterm2';
+export type MidtermId = 'midterm1' | 'midterm2' | 'midterm3';
 
 export type ExerciseCategory =
   | 'foundations'
@@ -9,7 +9,10 @@ export type ExerciseCategory =
   | 'pl-core'
   | 'pl-counting'
   | 'pl-structural'
-  | 'pl-variants';
+  | 'pl-variants'
+  | 'tm-sheet6'
+  | 'tm-re-decidable'
+  | 'tm-exams';
 
 export type ProofProvenance =
   | 'official-2026'
@@ -27,6 +30,14 @@ export type PumpingTechnique =
   | 'palindrome-mirror'
   | 'classification-cfg'
   | 'closure-variant';
+
+export type TuringTechnique =
+  | 'turing-reduction'
+  | 'many-one-reduction'
+  | 'etm-allcfg-reduction'
+  | 'decidable-re'
+  | 're-closure'
+  | 'accept-reject-diverge';
 
 export type Difficulty =
   | 'standard'
@@ -139,6 +150,54 @@ export interface AlternativePumpingSolution {
   solution: PumpingSolution;
 }
 
+export interface TuringSubPart {
+  partLabel: string;
+  prompt?: string;
+  verdict?:
+    | 'undecidable'
+    | 'decidable'
+    | 're'
+    | 'co-re'
+    | 'neither'
+    | 'non-re'
+    | 'proved'
+    | 'unsolved';
+  reductionMethod?: string;
+  solutionText?: string;
+  outerMachineTitle?: string;
+  outerMachineSpec?: string;
+  innerMachineTitle?: string;
+  innerMachineSpec?: string;
+  cases?: { label: string; argument: string }[];
+  conclusion?: string;
+}
+
+export interface TuringSolution {
+  proofKind:
+    | 'turing-reduction'
+    | 'many-one-reduction'
+    | 'decidability-construction'
+    | 're-closure'
+    | 'diagonalization'
+    | 'mixed-parts';
+  knownProblem?: string;
+  assumptionAndSetup: string;
+  outerMachineTitle?: string;
+  outerMachineSpec?: string;
+  innerMachineTitle?: string;
+  innerMachineSpec?: string;
+  verificationCases?: { label: string; argument: string }[];
+  equivalenceSteps?: { formula: string; justification?: string }[];
+  subParts?: TuringSubPart[];
+  conclusion: string;
+}
+
+export interface AlternativeTuringSolution {
+  title: string;
+  source?: string;
+  solution: TuringSolution;
+}
+
 export interface Exercise {
   id: string;
   midterm?: MidtermId;
@@ -149,6 +208,7 @@ export interface Exercise {
   provenance: ProofProvenance;
   flavors: ConstructionFlavor[];
   pumpingTechniques?: PumpingTechnique[];
+  turingTechniques?: TuringTechnique[];
   sources: SourceRef[];
   disambiguationNote?: string;
   statementProse: string;
@@ -162,6 +222,8 @@ export interface Exercise {
   proof?: Proof2026;
   pumpingSolution?: PumpingSolution;
   alternativePumpingSolutions?: AlternativePumpingSolution[];
+  turingSolution?: TuringSolution;
+  alternativeTuringSolutions?: AlternativeTuringSolution[];
   alternativeSolutions?: AlternativeSolution[];
   oldComparison?: OldStyleComparison;
 }
@@ -303,9 +365,42 @@ export interface PumpingGuideData {
   commonMistakes: { title: string; source: string; badExample: string; goodExample: string; explanation: string }[];
 }
 
+export interface TuringBoilerplateTemplate {
+  id: string;
+  title: string;
+  subtitle: string;
+  turingReductionLines: string[];
+  manyOneReductionLines: string[];
+  copyableTuringPlainText: string;
+  copyableTuringLatex: string;
+  copyableManyOnePlainText: string;
+  copyableManyOneLatex: string;
+  fiveMachinesBreakdown: { symbol: string; role: string; notes: string }[];
+  methodComparison: { aspect: string; turingReduction: string; manyOneReduction: string }[];
+  workedExampleId: string;
+}
+
+export interface TuringGuideData {
+  decidableDefinition: string;
+  recognizableDefinition: string;
+  manyOneDefinition: string;
+  arithmeticalHierarchy: { level: string; examples: string; meaning: string }[];
+  decidabilityFacts: { claim: string; status: string; explanation: string }[];
+  markingGuidelines: { id: string; criterion: string; detail: string }[];
+  scoreBands: { grade: string; points: string; summary: string }[];
+  commonMistakes: {
+    title: string;
+    source: string;
+    badExample: string;
+    goodExample: string;
+    explanation: string;
+  }[];
+}
+
 export const MIDTERM_LABELS: Record<MidtermId, string> = {
   midterm1: 'Midterm 1: Automaton Engineering',
   midterm2: 'Midterm 2: Pumping Lemma',
+  midterm3: 'Module 3: Turing Machines & Undecidability',
 };
 
 export const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
@@ -318,6 +413,9 @@ export const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
   'pl-counting': 'Nonlinear & Counting Bounds',
   'pl-structural': 'Palindromes & Substrings',
   'pl-variants': 'Mixed Classification & Variants',
+  'tm-sheet6': 'Sheet 6: Undecidability & Reductions',
+  'tm-re-decidable': 'Decidability, RE & Enumerators',
+  'tm-exams': 'Past Exam TM Reductions',
 };
 
 export const PROVENANCE_LABELS: Record<ProofProvenance, string> = {
@@ -344,6 +442,15 @@ export const PUMPING_TECHNIQUE_LABELS: Record<PumpingTechnique, string> = {
   'palindrome-mirror': 'Symmetry / Separator Split',
   'classification-cfg': 'Mixed CFL vs. Non-CFL',
   'closure-variant': 'Closure / Linear / Pumpable Variant',
+};
+
+export const TURING_TECHNIQUE_LABELS: Record<TuringTechnique, string> = {
+  'turing-reduction': 'Turing Reduction (A_TM ≤T B)',
+  'many-one-reduction': 'Many-One Reduction (≤m)',
+  'etm-allcfg-reduction': 'Reduction from E_TM / All_CFG',
+  'decidable-re': 'Decidability / RE / Enumerator',
+  're-closure': 'RE Closure & Completeness',
+  'accept-reject-diverge': 'Accept / Reject / Diverge Control',
 };
 
 export const FLAVOR_LABELS: Record<ConstructionFlavor, string> = {

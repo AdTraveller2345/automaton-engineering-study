@@ -12,7 +12,13 @@ import {
   Square,
   Zap,
 } from 'lucide-react';
-import { FLAVOR_LABELS, type ExamGuideData, type Exercise, type PumpingGuideData } from '../data/types';
+import {
+  FLAVOR_LABELS,
+  type ExamGuideData,
+  type Exercise,
+  type PumpingGuideData,
+  type TuringGuideData,
+} from '../data/types';
 import { MathBlock, MathText } from './MathText';
 
 type GuideTab = 'blueprint' | 'turnstile' | 'matrix' | 'rubric';
@@ -20,8 +26,9 @@ type GuideTab = 'blueprint' | 'turnstile' | 'matrix' | 'rubric';
 interface ExamGuideViewProps {
   guide: ExamGuideData;
   pumpingGuide: PumpingGuideData;
-  topic: 'midterm1' | 'midterm2';
-  onChangeTopic: (topic: 'midterm1' | 'midterm2') => void;
+  turingGuide: TuringGuideData;
+  topic: 'midterm1' | 'midterm2' | 'midterm3';
+  onChangeTopic: (topic: 'midterm1' | 'midterm2' | 'midterm3') => void;
   exercises: Exercise[];
   onSelectExercise: (exerciseId: string) => void;
   isRubricChecked: (id: string) => boolean;
@@ -32,6 +39,7 @@ interface ExamGuideViewProps {
 export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
   guide,
   pumpingGuide,
+  turingGuide,
   topic,
   onChangeTopic,
   exercises,
@@ -51,7 +59,11 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
   }, [exercises]);
 
   const activeRubricList =
-    topic === 'midterm2' ? pumpingGuide.markingGuidelines : guide.rubricChecklist;
+    topic === 'midterm3'
+      ? turingGuide.markingGuidelines
+      : topic === 'midterm2'
+      ? pumpingGuide.markingGuidelines
+      : guide.rubricChecklist;
   const checkedCount = activeRubricList.filter((item) => isRubricChecked(item.id)).length;
   const totalRubric = activeRubricList.length;
 
@@ -92,7 +104,7 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
             2IRR90 Exam Strategy &amp; Grader Standards (2026)
           </div>
 
-          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
+          <div className="inline-flex flex-wrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
             <button
               type="button"
               onClick={() => onChangeTopic('midterm1')}
@@ -102,7 +114,7 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Midterm 1: Automaton Eng.
+              M1: Automaton Eng.
             </button>
             <button
               type="button"
@@ -113,17 +125,32 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Midterm 2: Pumping Lemma
+              M2: Pumping Lemma
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm3')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm3'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              M3: TMs &amp; Undecidability
             </button>
           </div>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] font-academic">
-          {topic === 'midterm2'
+          {topic === 'midterm3'
+            ? 'Turing Machines, Undecidability & Question 3 Rubric'
+            : topic === 'midterm2'
             ? 'Pumping Lemma Strategy, Closure & Rubric'
             : 'Automaton Engineering Proof Playbook'}
         </h1>
         <p className="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          {topic === 'midterm2' ? (
+          {topic === 'midterm3' ? (
+            'Decidable vs. RE vs. co-RE, arithmetical hierarchy (Lectures 9–12), official Question 3 marking guidelines (marking-undecidability.pdf), and common divergence/flip pitfalls.'
+          ) : topic === 'midterm2' ? (
             'Formal CFL & Regular Pumping Lemmas, contraposition setup, parse-tree height sketch (Lecture 8), CFL closure facts, official Question 2 marking guidelines (E/G/S/I/P/N), and common pitfalls.'
           ) : (
             <>
@@ -159,7 +186,191 @@ export const ExamGuideView: React.FC<ExamGuideViewProps> = ({
         )}
       </header>
 
-      {topic === 'midterm2' ? (
+      {topic === 'midterm3' ? (
+        <div className="space-y-6">
+          {/* Formal Definitions */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Core Definitions (Lectures 10–12)
+            </h2>
+            <div className="space-y-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  Decidable Language
+                </div>
+                <MathBlock math={turingGuide.decidableDefinition} displayMode={true} />
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  Turing-Recognizable / Recursively Enumerable (RE)
+                </div>
+                <MathBlock math={turingGuide.recognizableDefinition} displayMode={true} />
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  Many-One Reduction (Mapping Reducibility)
+                </div>
+                <MathBlock math={turingGuide.manyOneDefinition} displayMode={true} />
+              </div>
+            </div>
+          </section>
+
+          {/* Arithmetical Hierarchy */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Hierarchy of Computability Classes (Lecture 12)
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {turingGuide.arithmeticalHierarchy.map((tier, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2"
+                >
+                  <div className="text-sm font-bold text-[var(--accent)]">
+                    <MathBlock math={tier.level} displayMode={false} />
+                  </div>
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs">
+                    <MathBlock math={tier.examples} displayMode={false} />
+                  </div>
+                  <MathText text={tier.meaning} className="text-xs text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Key Decidability & Closure Theorems */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Essential Decidability &amp; RE Closure Facts
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {turingGuide.decidabilityFacts.map((fact, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      <MathBlock math={fact.claim} displayMode={false} />
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25 shrink-0">
+                      {fact.status}
+                    </span>
+                  </div>
+                  <MathText text={fact.explanation} className="text-xs text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Official Question 3 Marking Guidelines */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  Question 3 Official Marking Checklist ({checkedCount}/{totalRubric})
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  From marking-undecidability.pdf — check every item before submitting your Q3 proof.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClearRubricChecks}
+                disabled={checkedCount === 0}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Clear Checks
+              </button>
+            </div>
+            <div className="space-y-2">
+              {turingGuide.markingGuidelines.map((item) => {
+                const checked = isRubricChecked(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onToggleRubricItem(item.id)}
+                    className={`w-full text-left rounded-xl border p-3.5 flex items-start gap-3 transition-colors cursor-pointer ${
+                      checked
+                        ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800/70 dark:bg-emerald-950/30'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)]/50'
+                    }`}
+                  >
+                    {checked ? (
+                      <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    ) : (
+                      <Square className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-1">
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">
+                        {item.criterion}
+                      </div>
+                      <MathText text={item.detail} className="text-xs text-[var(--text-secondary)]" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2">
+              {turingGuide.scoreBands.map((band) => (
+                <div
+                  key={band.grade}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
+                    <span>{band.grade}</span>
+                    <span className="text-[var(--accent)]">{band.points}</span>
+                  </div>
+                  <p className="text-[var(--text-secondary)]">{band.summary}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Common Pitfalls */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2">
+              <AlertOctagon className="w-5 h-5 text-rose-500" />
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                Real Grading Pitfalls (Lectures &amp; Past Exam Feedback)
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {turingGuide.commonMistakes.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">{m.title}</h3>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60">
+                      {m.source}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/25 p-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300 mb-1">
+                        ✗ Pitfall
+                      </div>
+                      <MathBlock math={m.badExample} displayMode={false} className="text-sm" />
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/25 p-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1">
+                        ✓ Correct Reasoning
+                      </div>
+                      <MathBlock math={m.goodExample} displayMode={false} className="text-sm" />
+                    </div>
+                  </div>
+                  <MathText text={m.explanation} className="text-sm text-[var(--text-secondary)]" />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : topic === 'midterm2' ? (
         <div className="space-y-6">
           {/* Formal Lemmas & Contraposition */}
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">

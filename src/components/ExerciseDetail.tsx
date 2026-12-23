@@ -21,6 +21,7 @@ import {
   FLAVOR_LABELS,
   PROVENANCE_LABELS,
   PUMPING_TECHNIQUE_LABELS,
+  TURING_TECHNIQUE_LABELS,
   type Difficulty,
   type Exercise,
   type FormalConstruction,
@@ -29,6 +30,8 @@ import {
   type ProofProvenance,
   type PumpingSolution,
   type PumpingSubPart,
+  type TuringSolution,
+  type TuringSubPart,
 } from '../data/types';
 import { MathBlock, MathText } from './MathText';
 import { OldVsNewCompare } from './OldVsNewCompare';
@@ -98,6 +101,66 @@ function getSubPartVerdictBadge(verdict?: PumpingSubPart['verdict']): { label: s
       };
     default:
       return null;
+  }
+}
+
+function getTuringVerdictBadge(verdict?: TuringSubPart['verdict']): { label: string; className: string } | null {
+  switch (verdict) {
+    case 'undecidable':
+      return {
+        label: 'Undecidable',
+        className: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+      };
+    case 'decidable':
+      return {
+        label: 'Decidable',
+        className: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      };
+    case 're':
+      return {
+        label: 'Recursively Enumerable (RE)',
+        className: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+      };
+    case 'co-re':
+      return {
+        label: 'co-RE',
+        className: 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+      };
+    case 'non-re':
+    case 'neither':
+      return {
+        label: verdict === 'non-re' ? 'Not RE' : 'Neither RE nor co-RE',
+        className: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800',
+      };
+    case 'proved':
+      return {
+        label: 'Proved',
+        className: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      };
+    case 'unsolved':
+      return {
+        label: 'Solution Missing / Blank in Source',
+        className: 'bg-stone-200 text-stone-700 border-stone-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      };
+    default:
+      return null;
+  }
+}
+
+function getTuringProofKindLabel(kind: TuringSolution['proofKind']): string {
+  switch (kind) {
+    case 'turing-reduction':
+      return 'Turing Reduction (A ≤_T B)';
+    case 'many-one-reduction':
+      return 'Many-One Reduction (A ≤_m B)';
+    case 'decidability-construction':
+      return 'Decider Construction';
+    case 're-closure':
+      return 'RE Closure Construction';
+    case 'diagonalization':
+      return 'Universal TM & Diagonalization';
+    case 'mixed-parts':
+      return 'Multi-Part TM / Reduction Proof';
   }
 }
 
@@ -225,7 +288,9 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
   const [lemmaOpen, setLemmaOpen] = useState(true);
 
   const isPumping = (exercise.midterm ?? 'midterm1') === 'midterm2';
+  const isTuring = (exercise.midterm ?? 'midterm1') === 'midterm3';
   const hasSolvedPumping = Boolean(exercise.pumpingSolution) && exercise.hasSolution !== false;
+  const hasSolvedTuring = Boolean(exercise.turingSolution) && exercise.hasSolution !== false;
 
   const activeSolution = useMemo(() => {
     if (solutionIdx > 0 && exercise.alternativeSolutions?.[solutionIdx - 1]) {
@@ -250,6 +315,13 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
     return exercise.pumpingSolution;
   }, [exercise, solutionIdx]);
 
+  const activeTuringSolution: TuringSolution | undefined = useMemo(() => {
+    if (solutionIdx > 0 && exercise.alternativeTuringSolutions?.[solutionIdx - 1]) {
+      return exercise.alternativeTuringSolutions[solutionIdx - 1]!.solution;
+    }
+    return exercise.turingSolution;
+  }, [exercise, solutionIdx]);
+
   const stepDefs = useMemo(() => {
     if (isPumping) {
       if (!activePumpingSolution) return [];
@@ -257,6 +329,20 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
         { id: 'pl-setup', label: activePumpingSolution.chosenWord ? '1. Setup & Chosen Word s' : '1. Setup & Strategy' },
         { id: 'pl-cases', label: activePumpingSolution.subParts ? '2. Part-by-Part Solutions' : '2. Case Analysis' },
         { id: 'pl-conclusion', label: '3. Conclusion' },
+      ];
+    }
+
+    if (isTuring) {
+      if (!activeTuringSolution) return [];
+      return [
+        { id: 'tm-setup', label: '1. Setup & Reduction Strategy' },
+        {
+          id: 'tm-machines',
+          label: activeTuringSolution.subParts
+            ? '2. Part-by-Part Proofs'
+            : '2. TM Construction & Verification',
+        },
+        { id: 'tm-conclusion', label: '3. Conclusion & Contradiction' },
       ];
     }
 
@@ -274,7 +360,7 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
       { id: 'proof-subset', label: '4. Proof — ⊆ Direction' },
       { id: 'proof-superset', label: '5. Proof — ⊇ Direction & Conclusion' },
     ];
-  }, [isPumping, activePumpingSolution, activeSolution.proof]);
+  }, [isPumping, isTuring, activePumpingSolution, activeTuringSolution, activeSolution.proof]);
 
   const [revealedSteps, setRevealedSteps] = useState<boolean[]>(() =>
     stepDefs.map(() => false)
@@ -352,12 +438,18 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                  isPumping
+                  isTuring
+                    ? 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/60'
+                    : isPumping
                     ? 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/60'
                     : 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60'
                 }`}
               >
-                {isPumping ? 'Midterm 2: Pumping Lemma' : 'Midterm 1: Automaton Eng.'}
+                {isTuring
+                  ? 'Module 3: TMs & Undecidability'
+                  : isPumping
+                  ? 'Midterm 2: Pumping Lemma'
+                  : 'Midterm 1: Automaton Eng.'}
               </span>
               <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getProvenanceBadgeClass(
@@ -387,6 +479,14 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
                   className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                 >
                   {PUMPING_TECHNIQUE_LABELS[tech]}
+                </span>
+              ))}
+              {(exercise.turingTechniques ?? []).map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                >
+                  {TURING_TECHNIQUE_LABELS[tech]}
                 </span>
               ))}
             </div>
@@ -562,6 +662,7 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
 
               {/* Solution Switcher Tabs for Midterm 1 */}
               {!isPumping &&
+                !isTuring &&
                 !showDiffView &&
                 exercise.alternativeSolutions &&
                 exercise.alternativeSolutions.length > 0 && (
@@ -611,6 +712,39 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
                       Main Proof
                     </button>
                     {exercise.alternativePumpingSolutions.map((alt, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSolutionIdx(i + 1)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          solutionIdx === i + 1
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {alt.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+              {/* Solution Switcher Tabs for Module 3 */}
+              {isTuring &&
+                exercise.alternativeTuringSolutions &&
+                exercise.alternativeTuringSolutions.length > 0 && (
+                  <div className="inline-flex flex-wrap items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSolutionIdx(0)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                        solutionIdx === 0
+                          ? 'bg-[var(--accent)] text-white'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      Main Proof
+                    </button>
+                    {exercise.alternativeTuringSolutions.map((alt, i) => (
                       <button
                         key={i}
                         type="button"
@@ -860,6 +994,274 @@ export const ExerciseDetail: React.FC<ExerciseDetailProps> = ({
               <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-4">
                 <MathText
                   text={activePumpingSolution.conclusion}
+                  className="text-[15px] leading-relaxed"
+                />
+              </div>
+            </StepCard>
+          </div>
+        )
+      ) : isTuring ? (
+        !hasSolvedTuring || !activeTuringSolution ? (
+          <section className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+              Solution Left Empty
+            </div>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+              No Official Solution Found in Course Materials
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+              This exercise appears on Exercise Sheet 6 or in a past exam, but no matching official solution or past elaboration exists in the collected files yet. Left empty rather than fabricated.
+            </p>
+          </section>
+        ) : (
+          <div className="space-y-4">
+            {/* TM Step 1: Setup & Reduction Strategy */}
+            <StepCard
+              title="1. Setup & Reduction Strategy"
+              icon={<Lightbulb className="w-4 h-4 text-amber-500" />}
+              visible={isStepVisible(0)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(0)}
+            >
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25">
+                    {getTuringProofKindLabel(activeTuringSolution.proofKind)}
+                  </span>
+                  {activeTuringSolution.knownProblem && (
+                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)]">
+                      Known Problem: <MathBlock math={activeTuringSolution.knownProblem} displayMode={false} />
+                    </span>
+                  )}
+                  {solutionIdx > 0 && exercise.alternativeTuringSolutions?.[solutionIdx - 1]?.source && (
+                    <span className="text-xs text-[var(--text-muted)]">
+                      Source: {exercise.alternativeTuringSolutions[solutionIdx - 1]!.source}
+                    </span>
+                  )}
+                </div>
+                <MathText
+                  text={activeTuringSolution.assumptionAndSetup}
+                  className="text-[15px] leading-relaxed"
+                />
+              </div>
+            </StepCard>
+
+            {/* TM Step 2: Machines & Verification OR Sub-Parts */}
+            <StepCard
+              title={
+                activeTuringSolution.subParts
+                  ? '2. Part-by-Part Proofs'
+                  : '2. Turing Machine Construction & Verification'
+              }
+              icon={<Wrench className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
+              visible={isStepVisible(1)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(1)}
+            >
+              {activeTuringSolution.subParts ? (
+                <div className="space-y-4">
+                  {activeTuringSolution.subParts.map((part, pIdx) => {
+                    const vBadge = getTuringVerdictBadge(part.verdict);
+                    return (
+                      <div
+                        key={pIdx}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[var(--text-primary)]">
+                            {part.partLabel}
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {part.reductionMethod && (
+                              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25">
+                                <MathBlock math={part.reductionMethod} displayMode={false} />
+                              </span>
+                            )}
+                            {vBadge && (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs font-medium border ${vBadge.className}`}
+                              >
+                                {vBadge.label}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {part.solutionText && (
+                          <MathText
+                            text={part.solutionText}
+                            className="text-sm leading-relaxed text-[var(--text-primary)]"
+                          />
+                        )}
+
+                        {(part.outerMachineSpec || part.innerMachineSpec) && (
+                          <div
+                            className={`grid grid-cols-1 ${
+                              part.outerMachineSpec && part.innerMachineSpec ? 'lg:grid-cols-2' : ''
+                            } gap-3`}
+                          >
+                            {part.outerMachineSpec && (
+                              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-1.5">
+                                <div className="text-xs font-semibold text-[var(--accent)]">
+                                  <MathText
+                                    text={part.outerMachineTitle ?? 'Constructed TM S'}
+                                    inline
+                                  />
+                                </div>
+                                <MathText
+                                  text={part.outerMachineSpec}
+                                  className="text-sm leading-relaxed text-[var(--text-primary)]"
+                                />
+                              </div>
+                            )}
+                            {part.innerMachineSpec && (
+                              <div className="rounded-lg border border-sky-200 dark:border-sky-800/50 bg-sky-50/40 dark:bg-sky-950/20 p-3.5 space-y-1.5">
+                                <div className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+                                  <MathText
+                                    text={part.innerMachineTitle ?? "Transformed TM M'"}
+                                    inline
+                                  />
+                                </div>
+                                <MathText
+                                  text={part.innerMachineSpec}
+                                  className="text-sm leading-relaxed text-[var(--text-primary)]"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {part.cases && part.cases.length > 0 && (
+                          <div className="space-y-2 pt-1">
+                            {part.cases.map((c, cIdx) => (
+                              <div
+                                key={cIdx}
+                                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1"
+                              >
+                                <div className="text-xs font-semibold text-[var(--text-primary)]">
+                                  <MathText text={c.label} inline />
+                                </div>
+                                <MathText
+                                  text={c.argument}
+                                  className="text-sm leading-relaxed text-[var(--text-secondary)]"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {part.conclusion && (
+                          <div className="text-xs font-medium text-[var(--text-muted)] pt-1.5 border-t border-[var(--border-subtle)]">
+                            <MathText text={part.conclusion} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {(activeTuringSolution.outerMachineSpec ||
+                    activeTuringSolution.innerMachineSpec) && (
+                    <div
+                      className={`grid grid-cols-1 ${
+                        activeTuringSolution.outerMachineSpec &&
+                        activeTuringSolution.innerMachineSpec
+                          ? 'lg:grid-cols-2'
+                          : ''
+                      } gap-3`}
+                    >
+                      {activeTuringSolution.outerMachineSpec && (
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                            <MathText
+                              text={activeTuringSolution.outerMachineTitle ?? 'TM S'}
+                              inline
+                            />
+                          </div>
+                          <MathText
+                            text={activeTuringSolution.outerMachineSpec}
+                            className="text-sm leading-relaxed text-[var(--text-primary)]"
+                          />
+                        </div>
+                      )}
+                      {activeTuringSolution.innerMachineSpec && (
+                        <div className="rounded-xl border border-sky-200 dark:border-sky-800/50 bg-sky-50/40 dark:bg-sky-950/20 p-4 space-y-2">
+                          <div className="text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300">
+                            <MathText
+                              text={activeTuringSolution.innerMachineTitle ?? "TM M'"}
+                              inline
+                            />
+                          </div>
+                          <MathText
+                            text={activeTuringSolution.innerMachineSpec}
+                            className="text-sm leading-relaxed text-[var(--text-primary)]"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeTuringSolution.verificationCases &&
+                    activeTuringSolution.verificationCases.length > 0 && (
+                      <div className="space-y-2.5">
+                        {activeTuringSolution.verificationCases.map((vc, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-1.5"
+                          >
+                            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                              <MathText text={vc.label} inline />
+                            </h4>
+                            <MathText
+                              text={vc.argument}
+                              className="text-[15px] leading-relaxed text-[var(--text-primary)]"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                  {activeTuringSolution.equivalenceSteps &&
+                    activeTuringSolution.equivalenceSteps.length > 0 && (
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden">
+                        <div className="px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                          Correctness Equivalence Chain
+                        </div>
+                        <div className="divide-y divide-[var(--border-subtle)]">
+                          {activeTuringSolution.equivalenceSteps.map((step, idx) => (
+                            <div
+                              key={idx}
+                              className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4"
+                            >
+                              <div className="math-scroll-container text-sm">
+                                <MathBlock math={step.formula} displayMode={false} />
+                              </div>
+                              {step.justification && (
+                                <div className="text-xs text-[var(--text-muted)] sm:text-right shrink-0 math-scroll-container">
+                                  (<MathBlock math={step.justification} displayMode={false} />)
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              )}
+            </StepCard>
+
+            {/* TM Step 3: Conclusion */}
+            <StepCard
+              title="3. Contradiction & Conclusion"
+              icon={<BookCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+              visible={isStepVisible(2)}
+              studyMode={studyMode}
+              onToggle={() => toggleStep(2)}
+            >
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-4">
+                <MathText
+                  text={activeTuringSolution.conclusion}
                   className="text-[15px] leading-relaxed"
                 />
               </div>

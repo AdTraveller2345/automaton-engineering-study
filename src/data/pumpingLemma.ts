@@ -326,7 +326,7 @@ export const PUMPING_LEMMA_EXERCISES: Exercise[] = [
     hasSolution: true,
     sources: [
       { label: 'Exercise Sheet 4, Ex. 1 & Selected Solutions', file: 'exercises/Exercises/selectedsolutions4.pdf', year: '2026' },
-      { label: 'Bundle 2, Ex. 1', file: 'exercises/Exercises/bundleexercises2.pdf', year: '2026' },
+      { label: 'Bundle 2, Ex. 1 & Selected Solutions (p. 1)', file: 'exercises/course_files_export/Exercises/bundleselectedsolutions2.pdf', year: '2026' },
       { label: '2024 Week 4 Solutions, Ex. 1*', file: 'automatay2/2IRR90_exercises_week4_solutions.pdf', year: '2024' },
     ],
     statementProse: String.raw`Prove that the language $L = \{ a^i b^i c^i d^i \mid i \geqslant 0 \}$ is not context-free.`,
@@ -368,7 +368,7 @@ export const PUMPING_LEMMA_EXERCISES: Exercise[] = [
     hasSolution: true,
     sources: [
       { label: 'Exercise Sheet 4, Ex. 2 & Selected Solutions', file: 'exercises/Exercises/selectedsolutions4.pdf', year: '2026' },
-      { label: 'Bundle 2, Ex. 2', file: 'exercises/Exercises/bundleexercises2.pdf', year: '2026' },
+      { label: 'Bundle 2, Ex. 2 & Selected Solutions (p. 2)', file: 'exercises/course_files_export/Exercises/bundleselectedsolutions2.pdf', year: '2026' },
       { label: '2024 Week 4 Solutions, Ex. 3*', file: 'automatay2/2IRR90_exercises_week4_solutions.pdf', year: '2024' },
     ],
     statementProse: String.raw`Prove that the language $L = \{ a^i b^j c^k \mid i \leqslant j \leqslant k \}$ is not context-free.`,
@@ -539,7 +539,7 @@ Observe that there is no word $w \in L$ with length strictly between $p^2$ and $
     hasSolution: true,
     sources: [
       { label: 'Exercise Sheet 4, Ex. 6 & Selected Solutions', file: 'exercises/Exercises/selectedsolutions4.pdf', year: '2026', isExam: true },
-      { label: 'Bundle 2, Ex. 6 (Interim test 2025–2026)', file: 'exercises/Exercises/bundleexercises2.pdf', year: '2026', isExam: true },
+      { label: 'Bundle 2, Ex. 6 & Selected Solutions (p. 6, Interim 2025–2026)', file: 'exercises/course_files_export/Exercises/bundleselectedsolutions2.pdf', year: '2026', isExam: true },
     ],
     statementProse: String.raw`Prove, by application of the Pumping Lemma for context-free languages, that the language $L \subseteq \{0, 1, \#\}^*$ given by
 $$L = \{ w_1 \# w_2 \# w_1^R \mid w_1, w_2 \in \{0,1\}^* \land |w_1| = |w_2| \}$$
@@ -586,14 +586,43 @@ is not a context-free language.`,
     aliases: ['a^i b^j \\mid i \\geqslant j^2', 'Bundle 2 Ex. 7'],
     category: 'pl-counting',
     difficulty: 'standard',
-    provenance: 'missing-solution',
+    provenance: 'official-2026',
     flavors: [],
-    hasSolution: false,
+    pumpingTechniques: ['case-counting', 'pumping-down', 'pumping-up', 'inequality-bound'],
+    hasSolution: true,
     sources: [
       { label: 'Bundle 2, Ex. 7', file: 'exercises/Exercises/bundleexercises2.pdf', year: '2026' },
+      { label: 'Bundle Selected Solutions 2, Ex. 7 (p. 7 — Official 2026)', file: 'exercises/course_files_export/Exercises/bundleselectedsolutions2.pdf', year: '2026' },
     ],
+    disambiguationNote: String.raw`Fixes three minor print typos in ` + '`bundleselectedsolutions2.pdf`' + String.raw` p. 7: Case 1 wrote $\#_a(s_2) \not\geqslant \#_b(s_2)^2$ instead of $s_0$; Case 2 wrote $\leqslant$ instead of $<$ in its intro line; and its aligned chain swapped $k$ with $\ell$ and $<$ with $=$ on the first two lines.`,
     statementProse: String.raw`Prove that the language $L = \{ a^i b^j \mid i \geqslant j^2 \}$ is not context-free.`,
     formalDefinition: String.raw`L = \{ a^i b^j \mid i \geqslant j^2 \}`,
+    workedExample: {
+      input: String.raw`\varepsilon,\; a,\; ab,\; a^4 b^2 \in L`,
+      output: String.raw`b,\; ab^2,\; a^3 b^2 \notin L`,
+      explanation: String.raw`Setting $s = a^{p^2} b^p$ sits right on the quadratic boundary $i = j^2$: removing any $a$'s drops $i$ below $p^2$, while adding even one $b$ increases $j^2$ by at least $2p + 1$, which outruns the at most $p$ added $a$'s.`,
+    },
+    pumpingSolution: {
+      lemmaKind: 'cfl',
+      setupText: String.raw`Let $p > 0$ be arbitrary and consider the word $s = a^{p^2} b^p$. It is easy to see that $s \in L$ and $|s| \geqslant p$. Let $s = uvxyz$ be a 5-split of $s$ such that $|vxy| \leqslant p$ and $|vy| > 0$. We find $i$ such that $s_i = uv^i x y^i z \notin L$. We distinguish 2 cases and find a suitable pumping in each case (Bundle Selected Solutions 2, p. 7).`,
+      chosenWord: String.raw`s = a^{p^2} b^p`,
+      wordJustification: String.raw`Taking $i = p^2$ and $j = p$ satisfies $i = p^2 \geqslant j^2$ (so $s \in L$) and $|s| = p^2 + p \geqslant p$.`,
+      cases: [
+        {
+          label: String.raw`Case 1: $\#_b(vy) = 0$`,
+          pumpedIndex: String.raw`s_0 = uv^0 xy^0 z`,
+          argument: String.raw`Since $|vy| > 0$ and $\#_b(vy) = 0$, it must be that $\#_a(vy) > 0$. Consider $s_0 = uv^0 xy^0 z$. Then $\#_a(s_0) = p^2 - \#_a(vy) < p^2$ and $\#_b(s_0) = p$, so it is clear that $\#_a(s_0) \not\geqslant (\#_b(s_0))^2$, hence $s_0 \notin L$.`,
+        },
+        {
+          label: String.raw`Case 2: $\#_b(vy) > 0$`,
+          pumpedIndex: String.raw`s_2 = uv^2 xy^2 z`,
+          argument: String.raw`Let $k = \#_a(vy)$ and $\ell = \#_b(vy)$ (so $\ell > 0$). Consider $s_2 = uv^2 xy^2 z$. Since $|vxy| \leqslant p$, we have $k \leqslant p < 2p + 1$, and since $\ell > 0$, we have $(p + 1)^2 \leqslant (p + \ell)^2$. Therefore:
+$$\#_a(s_2) = p^2 + k < p^2 + 2p + 1 = (p + 1)^2 \leqslant (p + \ell)^2 = (\#_b(s_2))^2.$$
+Since $\#_a(s_2) < (\#_b(s_2))^2$, it follows that $s_2 \notin L$.`,
+        },
+      ],
+      conclusion: String.raw`The cases above cover all possible 5-splits of the string $s$. For each case, some $i \geqslant 0$ exists such that $uv^i xy^i z \notin L$. Therefore, by the pumping lemma, the language $L$ is not context-free.`,
+    },
   },
   {
     id: 'pl-sorted-triple',
@@ -602,11 +631,12 @@ is not a context-free language.`,
     aliases: ['SortedTriple', '1^k 0 1^\\ell 0 1^m', 'Bundle 2 Ex. 8'],
     category: 'pl-core',
     difficulty: 'standard',
-    provenance: 'model-archive',
+    provenance: 'official-2026',
     flavors: [],
     pumpingTechniques: ['case-counting', 'pumping-down', 'pumping-up', 'substring-window'],
     hasSolution: true,
     sources: [
+      { label: 'Bundle Selected Solutions 2, Ex. 8 (p. 8 — Official 2026)', file: 'exercises/course_files_export/Exercises/bundleselectedsolutions2.pdf', year: '2026' },
       { label: 'Bundle 2, Ex. 8', file: 'exercises/Exercises/bundleexercises2.pdf', year: '2026' },
       { label: 'Past Exam Q2 Model Answer (Solution 2)', file: 'automatay3/failed_exams/Screenshot 2025-06-14 111430.png', year: '2025', isExam: true },
     ],
@@ -621,7 +651,7 @@ Examples of words in $\mathit{SortedTriple}$ are $11011101111$ and $1101101111$.
     },
     pumpingSolution: {
       lemmaKind: 'cfl',
-      setupText: String.raw`Let $p > 0$ be arbitrary. Consider the word $s = 1^p 0 1^p 0 1^p$. Obviously $s \in ST$ and $|s| \geqslant p$. Let $s = uvxyz$ be a 5-split such that $|vxy| \leqslant p$ and $|vy| > 0$. Note that every word $w \in ST$ has two $0$'s separating three blocks of $1$'s (first, second, and third block). We distinguish three cases (Exam Model Answer, Solution 2).`,
+      setupText: String.raw`Let $p > 0$ be arbitrary. Consider the word $s = 1^p 0 1^p 0 1^p$. Obviously $s \in ST$ and $|s| \geqslant p$. Let $s = uvxyz$ be a 5-split such that $|vxy| \leqslant p$ and $|vy| > 0$. Note that every word $w \in ST$ has two $0$'s separating three blocks of $1$'s (first, second, and third block). We distinguish three cases (Bundle Selected Solutions 2, p. 8 & Resit Exam Model Answer).`,
       chosenWord: String.raw`s = 1^p 0 1^p 0 1^p`,
       cases: [
         {

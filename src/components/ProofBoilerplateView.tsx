@@ -19,6 +19,7 @@ import {
   type MachineContextTag,
   type ProofBoilerplateData,
   type PumpingBoilerplateTemplate,
+  type TuringBoilerplateTemplate,
 } from '../data/types';
 import { MathBlock, MathText } from './MathText';
 
@@ -28,8 +29,9 @@ type DisplayMode = 'side-by-side' | 'template-only' | 'example-only';
 interface ProofBoilerplateViewProps {
   data: ProofBoilerplateData;
   pumpingData: PumpingBoilerplateTemplate;
-  topic: 'midterm1' | 'midterm2';
-  onChangeTopic: (topic: 'midterm1' | 'midterm2') => void;
+  turingData: TuringBoilerplateTemplate;
+  topic: 'midterm1' | 'midterm2' | 'midterm3';
+  onChangeTopic: (topic: 'midterm1' | 'midterm2' | 'midterm3') => void;
   onSelectExercise: (exerciseId: string) => void;
 }
 
@@ -217,6 +219,7 @@ function StepRowCard({
 export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
   data,
   pumpingData,
+  turingData,
   topic,
   onChangeTopic,
   onSelectExercise,
@@ -226,13 +229,24 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
     () => data.flavorBoilerplates[0]?.id ?? 'fresh-start'
   );
   const [displayMode, setDisplayMode] = useState<DisplayMode>('side-by-side');
-  const [copiedKind, setCopiedKind] = useState<'plain' | 'latex' | null>(null);
+  const [copiedKind, setCopiedKind] = useState<
+    'plain' | 'latex' | 'tm-turing-plain' | 'tm-turing-latex' | 'tm-m-plain' | 'tm-m-latex' | null
+  >(null);
 
   const activeFlavor =
     data.flavorBoilerplates.find((f) => f.id === selectedFlavorId) ??
     data.flavorBoilerplates[0]!;
 
-  const handleCopy = async (text: string, kind: 'plain' | 'latex') => {
+  const handleCopy = async (
+    text: string,
+    kind:
+      | 'plain'
+      | 'latex'
+      | 'tm-turing-plain'
+      | 'tm-turing-latex'
+      | 'tm-m-plain'
+      | 'tm-m-latex'
+  ) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKind(kind);
@@ -257,12 +271,14 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
             <FileText className="w-4 h-4" />
-            {topic === 'midterm2'
+            {topic === 'midterm3'
+              ? '2IRR90 Undecidability Reduction Boilerplate (≤_T and ≤_m)'
+              : topic === 'midterm2'
               ? '2IRR90 Pumping Lemma Boilerplate & Choice-of-Word Guide'
               : '2IRR90 Proof-by-Construction Boilerplate & Definition Reference'}
           </div>
 
-          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
+          <div className="inline-flex flex-wrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] p-0.5 text-xs">
             <button
               type="button"
               onClick={() => onChangeTopic('midterm1')}
@@ -272,7 +288,7 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Midterm 1: Automaton Eng.
+              M1: Automaton Eng.
             </button>
             <button
               type="button"
@@ -283,17 +299,32 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Midterm 2: Pumping Lemma
+              M2: Pumping Lemma
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeTopic('midterm3')}
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                topic === 'midterm3'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              M3: TMs &amp; Undecidability
             </button>
           </div>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] font-academic">
-          {topic === 'midterm2'
+          {topic === 'midterm3'
+            ? turingData.title
+            : topic === 'midterm2'
             ? pumpingData.title
             : 'Ready-to-Use Proof Boilerplates & Citation Guide'}
         </h1>
         <p className="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-          {topic === 'midterm2' ? (
+          {topic === 'midterm3' ? (
+            turingData.subtitle
+          ) : topic === 'midterm2' ? (
             pumpingData.subtitle
           ) : (
             <>
@@ -351,7 +382,184 @@ export const ProofBoilerplateView: React.FC<ProofBoilerplateViewProps> = ({
         )}
       </header>
 
-      {topic === 'midterm2' ? (
+      {topic === 'midterm3' ? (
+        <div className="space-y-6">
+          {/* Turing Reduction Boilerplate */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  1. Turing Reduction Boilerplate (<MathText text="$A_{\mathrm{TM}} \leqslant_T B$" inline />)
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Lecture 10 Slide 16 &amp; Lecture 11 Slide 8 — accepted in 2026 and all past exams.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(turingData.copyableTuringPlainText, 'tm-turing-plain')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  {copiedKind === 'tm-turing-plain' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  {copiedKind === 'tm-turing-plain' ? 'Copied Text' : 'Copy Plain Text'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(turingData.copyableTuringLatex, 'tm-turing-latex')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90 cursor-pointer"
+                >
+                  {copiedKind === 'tm-turing-latex' ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <FileCode2 className="w-3.5 h-3.5" />
+                  )}
+                  {copiedKind === 'tm-turing-latex' ? 'Copied LaTeX' : 'Copy LaTeX'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectExercise(turingData.workedExampleId)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer"
+                >
+                  Open Worked Example
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {turingData.turingReductionLines.map((line, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 flex items-start gap-3"
+                >
+                  <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <MathText text={line} className="text-sm text-[var(--text-primary)] leading-relaxed" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Many-One Reduction Boilerplate */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  2. Many-One Reduction Boilerplate (<MathText text="$A \leqslant_m B$" inline />)
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Lecture 11 Slides 9–12 — shorter to write and also proves non-RE when reducing from{' '}
+                  <MathText text="$\overline{\mathcal{A}_{\mathrm{TM}}}$" inline />.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(turingData.copyableManyOnePlainText, 'tm-m-plain')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  {copiedKind === 'tm-m-plain' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  {copiedKind === 'tm-m-plain' ? 'Copied Text' : 'Copy Plain Text'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(turingData.copyableManyOneLatex, 'tm-m-latex')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90 cursor-pointer"
+                >
+                  {copiedKind === 'tm-m-latex' ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <FileCode2 className="w-3.5 h-3.5" />
+                  )}
+                  {copiedKind === 'tm-m-latex' ? 'Copied LaTeX' : 'Copy LaTeX'}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {turingData.manyOneReductionLines.map((line, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 flex items-start gap-3"
+                >
+                  <span className="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <MathText text={line} className="text-sm text-[var(--text-primary)] leading-relaxed" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 5 Turing Machines in Play */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              The 5 Turing Machines in Play (Lecture 11 Slide 7)
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {turingData.fiveMachinesBreakdown.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-sm font-bold">
+                      <MathBlock math={item.symbol} displayMode={false} />
+                    </span>
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                      {item.role}
+                    </span>
+                  </div>
+                  <MathText text={item.notes} className="text-xs text-[var(--text-secondary)] leading-relaxed" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Turing vs Many-One Comparison */}
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Turing Reduction (≤_T) vs. Many-One Reduction (≤_m)
+            </h2>
+            <div className="space-y-3">
+              {turingData.methodComparison.map((row, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2"
+                >
+                  <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {row.aspect}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-sm">
+                      <div className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-1">
+                        Turing Reduction (≤_T)
+                      </div>
+                      <MathText text={row.turingReduction} className="text-xs sm:text-sm" />
+                    </div>
+                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-sm">
+                      <div className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 mb-1">
+                        Many-One Reduction (≤_m)
+                      </div>
+                      <MathText text={row.manyOneReduction} className="text-xs sm:text-sm" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : topic === 'midterm2' ? (
         <div className="space-y-6">
           {/* Copyable Standard Phrasing */}
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-xs space-y-4">
